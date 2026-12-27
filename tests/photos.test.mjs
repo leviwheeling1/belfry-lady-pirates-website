@@ -15,8 +15,13 @@ test('the photo set is pinned to the right season and never guesses from a jerse
   assert.equal(teamPhoto('2026-27', 'new-player'), null)
   assert.equal(teamPhoto('2026-27', '../jersey'), null)
   assert.equal(teamPhoto('2026-27', 'toString'), null)
-  assert.equal(teamPhoto('2026-27', 'arionna-smith').game, 5224)
-  assert.equal(teamPhoto('2026-27', 'arionna-smith').studio, false)
+  const smith = teamPhoto('2026-27', 'arionna-smith')
+  assert.equal(smith.game, 5046)
+  assert.equal(smith.portrait, null)
+  assert.equal(smith.feature, '/images/players/arionna-smith-game.webp')
+  assert.equal(smith.small, smith.feature)
+  assert.equal(teamPhoto('2026-27', 'macee-lester').game, 5143)
+  assert.equal(smith.studio, false)
   assert.equal(teamPhoto('2026-27', 'kylie-rogers').studio, true)
 })
 
@@ -78,12 +83,12 @@ test('each team asset streams intact by its published path without accessing the
     assert.equal((await request(path, { headers: { 'if-none-match': tag } })).status, 304)
   }
   assert.equal((await request('/images/players/missing.webp')).status, 404)
-  assert.equal((await request('/images/players/DSC_5224.jpg')).status, 404)
+  assert.equal((await request('/images/players/DSC_5046.jpg')).status, 404)
   storage.clear()
   assert.equal((await request('/images/players/kylie-rogers.webp')).status, 503)
 })
 
-test('cards use the new portrait and honor an editor photo or a season without photos', async () => {
+test('cards use a jersey without a headshot and honor studio and editor portraits', async () => {
   const player = { id: 'arionna-smith', PLAYER: 'Arionna Smith', NUMBER: '22' }
   const standard = await playerGraphic(player, '2026-27')
   const fallback = await playerGraphic({ ...player, id: 'future-player' }, '2026-27')
@@ -96,7 +101,8 @@ test('cards use the new portrait and honor an editor photo or a season without p
     assert.deepEqual([width, height, format], [1080, 1350, 'png'])
     assert.ok(bytes.length < 2500000)
   }
-  assert.ok(!standard.equals(fallback))
+  assert.ok(standard.equals(fallback))
+  const studio = await playerGraphic({ ...player, id: 'macee-lester' }, '2026-27')
+  assert.ok(!studio.equals(fallback))
   assert.ok(!standard.equals(override))
-  assert.ok(!fallback.equals(override))
 })

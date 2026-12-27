@@ -884,9 +884,6 @@ html[data-swap='player']::view-transition-new(player-kit) {
   transform-origin: 50% 30%;
   filter: drop-shadow(0 7px 12px #3203116b);
 }
-.photographed .headshot.action {
-  object-position: 50% 20%;
-}
 .photographed::after {
   opacity: 0.095;
 }

@@ -239,11 +239,12 @@ test('wallpapers, both roster layouts, the stats graph and unreported free throw
     document.querySelector('.squad .headshot').getAttribute('src'),
     photoSrc('/images/players/kami-dillon.webp'),
   )
+  const smith = document.querySelector('.squad [href="/player/arionna-smith"]')
+  assert.equal(smith.querySelector('.jersey text').textContent, 'SMITH')
+  assert.equal(smith.querySelector('.jersey g text').textContent, '22')
   await click('/player/arionna-smith', '/team', '.squad')
-  assert.equal(
-    document.querySelector('.profile .headshot').getAttribute('src'),
-    photoSrc('/images/players/arionna-smith-game.webp'),
-  )
+  assert.equal(document.querySelector('.profile .headshot'), null)
+  assert.equal(document.querySelector('.profile .jersey g text').textContent, '22')
   assert.equal(document.querySelector('.shot:last-child b').textContent, '–')
   await click('/stats', '/stats', '.links')
   assert.equal(document.querySelectorAll('.margins button').length, 10)
@@ -339,6 +340,10 @@ test('all eleven featured photos stay matched while paging, swiping and followin
     assert.ok(!seen.has(id))
     seen.add(id)
     assert.ok(lead().startsWith('/images/players/' + id))
+    if (id === 'arionna-smith') {
+      assert.equal(lead(), photoSrc('/images/players/arionna-smith-game.webp'))
+      assert.equal(document.querySelector('.photoFrame:not(.leaving)').dataset.shot, '5046')
+    }
     assert.equal(document.querySelectorAll('.photoFrame:not(.leaving) .lead').length, 1)
     await press('[aria-label="Next featured player"]')
   }
@@ -360,7 +365,8 @@ test('all eleven featured photos stay matched while paging, swiping and followin
   await swipe('touchend', [], [{ clientX: 58, clientY: 123 }])
   assert.equal(href(), start)
   await click(start, '/team', '.featureControls')
-  assert.ok(document.querySelector('.profile .headshot').src.includes(start.split('/').pop()))
+  if (start === '/player/arionna-smith') assert.ok(document.querySelector('.profile .jersey'))
+  else assert.ok(document.querySelector('.profile .headshot').src.includes(start.split('/').pop()))
   await click('/team', '/team', '.trail')
   assert.equal(document.querySelectorAll('.squad .playerCard').length, 11)
   await press('.squad .teamTile')

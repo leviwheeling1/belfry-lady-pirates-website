@@ -110,7 +110,8 @@ try {
       assert.equal($('.coverPhotos .lead').length, 1)
       assert.equal($('.coverPhotos .wing').length, 2)
       assert.equal($('.featureControls a').length, 1)
-      assert.equal($('.rail .headshot').length, data.players.length)
+      assert.equal($('.rail .headshot').length, data.players.length - 1)
+      assert.equal($('.rail [href="/player/arionna-smith"] .jersey').length, 1)
       assert.equal($('.strip .streak i').length, 5)
       assert.equal($('.coverActions a').length, 2)
       assert.equal($('.legacy')[0].getAttribute('href'), '/history?season=1984#replay')
@@ -142,15 +143,23 @@ try {
     if (path.startsWith('/player/')) {
       assert.equal($('.shot').length, 3)
       const player = data.players.find((p) => path === '/player/' + p.id)
-      assert.equal($('.profile .headshot')[0].getAttribute('alt'), player.PLAYER)
-      assert.ok($('.profile .headshot')[0].getAttribute('src').includes(player.id))
-      assert.equal($('.photoCredit')[0].text, player.id === 'arionna-smith' ? gameCredit : studioCredit)
+      if (player.id === 'arionna-smith') {
+        assert.equal($('.profile .headshot, .photoCredit').length, 0)
+        assert.equal($('.profile .jersey text')[0].text, 'SMITH')
+        assert.equal($('.profile .jersey g text')[0].text, '22')
+      } else {
+        assert.equal($('.profile .headshot')[0].getAttribute('alt'), player.PLAYER)
+        assert.ok($('.profile .headshot')[0].getAttribute('src').includes(player.id))
+        assert.equal($('.photoCredit')[0].text, studioCredit)
+      }
     }
     if (path === '/team') {
       assert.equal($('#head-coach img')[0].getAttribute('src'), photoSrc('/images/bobby-varney.webp'))
       assert.equal($('#head-coach a').length, 0)
       assert.equal($('.playerCard').length, 10)
-      assert.equal($('.playerCard .headshot').length, data.players.length)
+      assert.equal($('.playerCard .headshot').length, data.players.length - 1)
+      assert.equal($('.playerCard [class="jersey"]').length, 1)
+      assert.equal($('[href="/player/arionna-smith"] .jersey g text')[0].text, '22')
     }
     if (path === '/game/103970509')
       assert.match($('main')[0].text, /Belfry scored 58. The box score lists 57\./)

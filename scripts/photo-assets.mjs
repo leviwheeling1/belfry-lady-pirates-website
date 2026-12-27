@@ -11,7 +11,7 @@ export async function* photoAssets() {
   for (const id of photoOrder) {
     assert.match(id, /^[a-z0-9-]+$/)
     const photo = teamPhoto(collection.season, id)
-    paths.add(photo.portrait)
+    if (photo.portrait) paths.add(photo.portrait)
     paths.add(photo.small)
     paths.add(photo.feature)
     paths.add(photo.wallpaper)

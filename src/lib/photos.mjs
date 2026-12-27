@@ -18,12 +18,15 @@ export function teamPhoto(season, id) {
   const shot = season === collection.season && shots.get(id)
   if (!shot) return null
   const path = '/images/players/' + id
-  const portrait = shot.studio ? path + '.webp' : path + '-game.webp'
+  // Action shots belong in the rotation and wallpapers. Without a studio
+  // portrait, the roster and stat card use the player's lettered jersey.
+  const portrait = shot.studio ? path + '.webp' : null
+  const feature = shot.game ? path + '-game.webp' : portrait
   return {
     portrait,
     wallpaper: path + '-phone.jpg',
-    small: shot.studio ? path + '-sm.webp' : portrait,
-    feature: shot.game ? path + '-game.webp' : portrait,
+    small: shot.studio ? path + '-sm.webp' : feature,
+    feature,
     studio: Boolean(shot.studio),
     game: shot.game,
   }

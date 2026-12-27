@@ -123,7 +123,7 @@ export async function drawUniform(player, last) {
 
 async function drawPortrait(player, season, last, upload) {
   const art = teamPhoto(season, player.id)
-  if (!upload && (!art || player.photo)) return drawUniform(player, last)
+  if (!upload && (!art?.portrait || player.photo)) return drawUniform(player, last)
   // Only reviewed local paths or already validated editor bytes reach the renderer.
   const input = upload || fileURLToPath(new URL('../public' + art.portrait, import.meta.url))
   const image = (await sharp(input).png().toBuffer()).toString('base64')

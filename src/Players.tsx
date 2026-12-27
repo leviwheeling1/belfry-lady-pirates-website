@@ -57,22 +57,20 @@ function Jersey({ player: p }: { player: Player }) {
 }
 type PlayerArt = { player: Player; season: string }
 function Portrait({ player: p, season, full = false }: PlayerArt & { full?: boolean }) {
-  const art = !p.photo && teamPhoto(season, p.id)
+  const art = p.photo ? null : teamPhoto(season, p.id)
   return (
-    <div className={'portrait' + (art ? ' photographed' : '')} style={{ viewTransitionName: 'kit-' + p.id }}>
+    <div className={'portrait' + (art?.portrait ? ' photographed' : '')} style={{ viewTransitionName: 'kit-' + p.id }}>
       {p.photo ? (
         <img className="headshot" src={p.photo} alt={full ? p.PLAYER : ''} />
-      ) : art ? (
+      ) : art?.portrait ? (
         <>
           <b className="kitNumber" aria-hidden="true">
             {p.NUMBER}
           </b>
           <img
-            className={'headshot' + (art.studio ? '' : ' action')}
+            className="headshot"
             src={photoSrc(art.portrait)}
-            srcSet={
-              art.studio ? photoSrc(art.small) + ' 480w, ' + photoSrc(art.portrait) + ' 960w' : undefined
-            }
+            srcSet={photoSrc(art.small) + ' 480w, ' + photoSrc(art.portrait) + ' 960w'}
             sizes={
               full
                 ? '(max-width: 700px) 92vw, 40vw'
@@ -82,7 +80,7 @@ function Portrait({ player: p, season, full = false }: PlayerArt & { full?: bool
             loading={full ? 'eager' : 'lazy'}
             fetchPriority={full ? 'high' : 'auto'}
           />
-          {full && <small className="photoCredit">{art.studio ? studioCredit : gameCredit}</small>}
+          {full && <small className="photoCredit">{studioCredit}</small>}
         </>
       ) : (
         <Jersey player={p} />

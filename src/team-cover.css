@@ -73,7 +73,7 @@
 .photoFrame .wingRight {
   left: calc(var(--center) + var(--wings));
 }
-.photoFrame[data-shot='5224'] .wingRight {
+.photoFrame[data-shot='5046'] .wingRight {
   left: calc(var(--center) + var(--wings) * 1.075);
 }
 .photoFrame::before {
@@ -108,9 +108,10 @@
 .photoFrame[data-shot='5013'] .lead {
   top: 5.5%;
 }
-.photoFrame[data-shot='5224'] .lead {
-  height: 104%;
-  top: 4%;
+.photoFrame[data-shot='5046'] .lead {
+  height: 108%;
+  top: 2%;
+  mask-image: linear-gradient(black 74%, transparent 100%);
 }
 .photoFrame[data-shot='custom'] .lead {
   mask-image: radial-gradient(ellipse closest-side, black 70%, transparent 100%);
@@ -259,7 +260,7 @@
   .photoFrame[data-shot='5143'] .lead {
     height: 76%;
   }
-  .photoFrame[data-shot='5224'] .lead {
+  .photoFrame[data-shot='5046'] .lead {
     height: 86%;
   }
   .photoFrame::before {
@@ -299,7 +300,7 @@
     width: 48vw;
     top: 6%;
   }
-  .photoFrame[data-shot='5224'] .lead {
+  .photoFrame[data-shot='5046'] .lead {
     height: 93%;
     top: 9%;
   }
