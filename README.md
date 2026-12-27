@@ -18,6 +18,12 @@ Open [localhost:4321](http://localhost:4321/). For development, use `npm run dev
 
 The preview uses the bundled 2026–27 season data and generates [jersey artwork](docs/art.md) locally during installation. No accounts or credentials are needed. If you installed with scripts disabled, run `npm run prepare` once before building.
 
+## Render
+
+Use the [web service settings](render.yaml) on branch `main`. Set `LADY_PIRATES_DB` to the dedicated production pool URL in Render and configure `LP_ADMIN_PASSWORD` and `LP_SESSION_SECRET` there. Keep `ARBITER_FETCH_ENABLED=false` while the existing score feed runs separately. The service reads the shared scores and roster directly from PostgreSQL. Keep the migration URL off the web service.
+
+The public build uses jersey artwork. The team photography is available in the private deployment. The server checks the exact pooled hostname against a stored fingerprint before opening a connection. It also checks the account and database and requires TLS verification. A missing local `.env` is expected when Render supplies the variables.
+
 ## Checks
 
 ```sh

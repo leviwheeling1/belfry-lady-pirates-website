@@ -77,11 +77,43 @@ test('editor rejects impossible scores, external images and unsafe links', () =>
   }
   assert.equal(valid({ players: { 'lexi-mapes': { photo: 'https://example.org/photo' } } }), false)
 })
-test('db isolation guard rejects unregistered and mismatched database targets', () => {
-  assert.throws(() => connection('postgresql://lp_owner@invalid.example/lady_pirates'))
-  assert.throws(() => connection('postgresql://lp_owner@db-dev.example.invalid/other'))
-  assert.throws(() => connection('postgresql://lp_owner@db-dev-pooler.example.invalid/lady_pirates', true))
+test('dedicated database endpoint preserves its branch and enforces TLS', () => {
+  const raw = 'postgresql://lp_owner@db-dev-pooler.example.invalid/lady_pirates?sslmode=disable'
+  const config = connection(raw)
+  assert.equal(config.branch, 'development')
+  assert.equal(new URL(config.connectionString).search, '?sslmode=verify-full')
+  assert.equal(connection(raw.replace('-pooler', ''), true).branch, 'development')
+  assert.throws(() => connection(raw, true), /direct/)
 })
+
+test('db isolation guard rejects unregistered, malformed and mismatched targets without logging input', () => {
+  const raw = 'postgresql://lp_owner@db-dev.example.invalid/lady_pirates'
+  for (const bad of [
+    raw.replace('db-dev.example.invalid', 'invalid.example'),
+    raw.replace('db-dev.example.invalid', 'db-dev.example.invalid.extra'),
+    raw.replace('lady_pirates', 'other'),
+    raw.replace('lp_owner', 'other'),
+    raw.replace('postgresql:', 'https:'),
+    raw.replace('.invalid', '.invalid:9999'),
+    'invalid://do-not-log@',
+  ]) {
+    assert.throws(
+      () => connection(bad),
+      (err) =>
+        err.message.startsWith('Lady Pirates database') &&
+        !err.message.includes('do-not-log') &&
+        !('input' in err),
+    )
+  }
+})
+
+if (process.env.RENDER && process.env.LADY_PIRATES_DB) {
+  test('Render web service accepts only the configured production pool', () => {
+    const raw = process.env.LADY_PIRATES_DB
+    assert.equal(connection(raw).branch, 'production')
+    assert.throws(() => connection(raw, true))
+  })
+}
 test('store coalesces public reads and serves last good edits on database failure', async () => {
   let reads = 0
   const store = createStore({
