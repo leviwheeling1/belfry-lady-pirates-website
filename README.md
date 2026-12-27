@@ -22,7 +22,7 @@ The preview uses the bundled 2026–27 season data and generates [jersey artwork
 
 Use the [web service settings](render.yaml) on branch `main`. Set `LADY_PIRATES_DB` to the dedicated production pool URL in Render and configure `LP_ADMIN_PASSWORD` and `LP_SESSION_SECRET` there. Keep `ARBITER_FETCH_ENABLED=false` while the existing score feed runs separately. The service reads the shared scores and roster directly from PostgreSQL. Keep the migration URL off the web service.
 
-The public build uses jersey artwork. The team photography is available in the private deployment. The server checks the exact pooled hostname against a stored fingerprint before opening a connection. It also checks the account and database and requires TLS verification. A missing local `.env` is expected when Render supplies the variables.
+On Render, the build checks and installs the team photographs from the dedicated media store before Vite bundles the site. No separate photography credentials are required. The server checks the exact pooled hostname against a stored fingerprint before opening a connection. It also checks the account and database and requires TLS verification. A missing local `.env` is expected when Render supplies the variables.
 
 ## Checks
 
@@ -41,4 +41,4 @@ The site checks start a temporary server and verify the pages, linked assets, pl
 - The Express editor uses PostgreSQL. For an independent deployment, configure your own dedicated database hosts in [server/db.mjs](server/db.mjs), use the variables in [.env.example](.env.example) locally and run `npm run migrate` against your database. The editor stays disabled in the standalone preview.
 - The live site and its score updates run separately. The [example workflow](docs/season.example.yml) is inactive. A separate Sites deployment needs its own project, storage, sync credentials, HTTPS origin and database host in [scripts/sync.mjs](scripts/sync.mjs). Publishing this repository does not change the live site.
 
-Game photography by Makaylin Meade Photography. Headshots by Ray Justice Photography. The live site's photographs are excluded from this repository.
+Game photography by Makaylin Meade Photography. Headshots by Ray Justice Photography. The [deployment manifest](src/lib/site-photos.json) contains file paths and checksums. The original albums and photo files stay outside this repository.

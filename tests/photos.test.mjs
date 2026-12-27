@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import { photoOrder, teamPhoto } from '../src/lib/photos.mjs'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import photos from '../src/lib/site-photos.json' with { type: 'json' }
+import { photoOrder, teamPhoto, photoSrc } from '../src/lib/photos.mjs'
 import { photoAssets } from '../scripts/photo-assets.mjs'
 import { site } from '../server/live-site.mjs'
 import { playerGraphic } from '../server/graphic.mjs'
@@ -15,6 +18,23 @@ test('the photo set is pinned to the right season and never guesses from a jerse
   assert.equal(teamPhoto('2026-27', 'arionna-smith').game, 5224)
   assert.equal(teamPhoto('2026-27', 'arionna-smith').studio, false)
   assert.equal(teamPhoto('2026-27', 'kylie-rogers').studio, true)
+})
+
+test('the deployment includes only the reviewed website artwork and versions every browser URL', async () => {
+  const expected = new Set(['/images/at-the-line.jpg', '/images/bobby-varney.webp', '/images/team-grid.webp'])
+  for await (const { path } of photoAssets()) expected.add(path)
+  assert.deepEqual(new Set(Object.keys(photos)), expected)
+  assert.equal(expected.size, 42)
+  assert.equal(photoSrc(undefined), undefined)
+  assert.equal(photoSrc('/media/custom.webp'), '/media/custom.webp')
+  for (const path of expected) {
+    assert.match(photos[path], /^[a-f0-9]{64}$/)
+    assert.equal(photoSrc(path), path + '?v=' + photos[path].slice(0, 12))
+    if (process.env.RENDER) {
+      const bytes = await readFile(new URL('../public' + path, import.meta.url))
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), photos[path], path)
+    }
+  }
 })
 
 test('each team asset streams intact by its published path without accessing the scraper feed', async () => {

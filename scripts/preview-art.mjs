@@ -6,6 +6,9 @@ import { drawUniform } from '../server/graphic.mjs'
 import { published, snapshot, emptyContent } from '../server/feed.mjs'
 import { teamPhoto, photoOrder } from '../src/lib/photos.mjs'
 
+// Production artwork is verified and installed before Vite builds the site.
+if (process.env.RENDER) process.exit(0)
+
 const root = 'public/images/'
 await mkdir(root + 'players', { recursive: true })
 async function save(path, render) {

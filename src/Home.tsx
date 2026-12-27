@@ -19,6 +19,7 @@ import {
 import { Circle, LinkArrow, Wallpapers, SelectTabs } from './components/common'
 import { TeamCover } from './components/TeamCover'
 import { PlayerCard } from './Players'
+import { photoSrc } from './lib/photos.mjs'
 import { GameRows } from './Schedule'
 
 function Match({ game, mode }: { game?: Game; mode: string }) {
@@ -280,7 +281,13 @@ export function Home({ data, now }: { data: Data; now: number }) {
             Relive the first round <ArrowRight />
           </span>
         </div>
-        <img alt="" loading="lazy" width="2048" height="1293" src="/images/at-the-line.jpg" />
+        <img
+          alt="A Belfry player lines up a shot during the 2026–27 season."
+          loading="lazy"
+          width="2048"
+          height="1293"
+          src={photoSrc('/images/at-the-line.jpg')}
+        />
       </a>
     </>
   )

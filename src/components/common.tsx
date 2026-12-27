@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { sponsor, calendar, type Game } from '../lib/season'
-import { gameCredit, studioCredit } from '../lib/photos.mjs'
+import { gameCredit, studioCredit, photoSrc } from '../lib/photos.mjs'
 export const nav = [
   ['/', 'Home'],
   ['/schedule', 'Schedule'],
@@ -223,7 +223,7 @@ export function Modal({
 export function Wallpapers({ tile = false }: { tile?: boolean }) {
   const [open, show] = useState(false)
   const [format, choose] = useState('Phone')
-  const file = '/images/belfry-team-' + format.toLowerCase() + '.jpg?v=players'
+  const file = photoSrc('/images/belfry-team-' + format.toLowerCase() + '.jpg')
   return (
     <>
       <button
@@ -235,7 +235,7 @@ export function Wallpapers({ tile = false }: { tile?: boolean }) {
         {tile ? (
           <>
             <span className="tileArt">
-              <img width="640" height="800" src="/images/team-grid.webp" alt="" loading="lazy" />
+              <img width="640" height="800" src={photoSrc('/images/team-grid.webp')} alt="" loading="lazy" />
             </span>
             <span className="cardName">
               <span>

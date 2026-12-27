@@ -1,7 +1,7 @@
 import { useChoice } from './lib/useChoice'
 import { players as pastSeasons } from './lib/archive'
 import { useEffect } from 'react'
-import { gameCredit, studioCredit, photoOrder, teamPhoto } from './lib/photos.mjs'
+import { gameCredit, studioCredit, photoOrder, teamPhoto, photoSrc } from './lib/photos.mjs'
 import { useSwipe } from './lib/useSwipe'
 import { ArrowUpRight, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, LayoutGrid, List } from 'lucide-react'
 import {
@@ -69,8 +69,10 @@ function Portrait({ player: p, season, full = false }: PlayerArt & { full?: bool
           </b>
           <img
             className={'headshot' + (art.studio ? '' : ' action')}
-            src={art.portrait}
-            srcSet={art.studio ? art.small + ' 480w, ' + art.portrait + ' 960w' : undefined}
+            src={photoSrc(art.portrait)}
+            srcSet={
+              art.studio ? photoSrc(art.small) + ' 480w, ' + photoSrc(art.portrait) + ' 960w' : undefined
+            }
             sizes={
               full
                 ? '(max-width: 700px) 92vw, 40vw'
@@ -123,7 +125,13 @@ function TeamList({ people }: { people: Player[] }) {
 function Coach() {
   return (
     <section id="head-coach" className="coachFrame" aria-label="Head coach">
-      <img src="/images/bobby-varney.webp" alt="" width="768" height="1152" loading="lazy" />
+      <img
+        src={photoSrc('/images/bobby-varney.webp')}
+        alt="Bobby Varney on the Belfry sideline"
+        width="768"
+        height="1152"
+        loading="lazy"
+      />
       <div className="coachName">
         <p className="eyebrow">Head coach</p>
         <strong>
@@ -325,7 +333,7 @@ export function Profile({ data, player: p, go }: { data: Data; player: Player; g
             label="Player card"
             wallpaper={
               !p.photo && p.PLAYER.toLowerCase().endsWith(' ' + p.id.split('-').at(-1))
-                ? teamPhoto(data.season, p.id)?.wallpaper
+                ? photoSrc(teamPhoto(data.season, p.id)?.wallpaper)
                 : undefined
             }
             src={'/cards/' + p.id + '.png'}

@@ -1,7 +1,15 @@
 import collection from './photo-set.json' with { type: 'json' }
+import photos from './site-photos.json' with { type: 'json' }
 
-export const gameCredit = 'Live site · Makaylin Meade Photography'
-export const studioCredit = 'Live site · Ray Justice Photography'
+// Only browser URLs get versions. The image exporter and card renderer use raw file paths.
+export function photoSrc(path) {
+  if (!path || !Object.hasOwn(photos, path)) return path
+  const digest = photos[path]
+  return path + '?v=' + digest.slice(0, 12)
+}
+
+export const gameCredit = 'Makaylin Meade Photography'
+export const studioCredit = 'Ray Justice Photography'
 
 // The scraper may reorder players or update uniform numbers. Only a match in
 // this season's reviewed set may supply a team photo.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { type Data, dateET, playerLink, roster } from '../lib/season'
-import { teamPhoto, photoOrder } from '../lib/photos.mjs'
+import { teamPhoto, photoOrder, photoSrc } from '../lib/photos.mjs'
 import { useSwipe } from '../lib/useSwipe'
 
 const seconds = 7
@@ -16,8 +16,8 @@ function rotation(data: Data) {
     return [
       {
         player,
-        image: player.photo || art!.feature,
-        small: player.photo || art!.small,
+        image: player.photo || photoSrc(art!.feature),
+        small: player.photo || photoSrc(art!.small),
         shot: player.photo ? 'custom' : art?.game || 'studio',
       },
     ]

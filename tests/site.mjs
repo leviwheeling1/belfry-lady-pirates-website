@@ -9,7 +9,7 @@ const load = (s) => {
 }
 import { render } from '../.ssr/entry-server.js'
 import { published, emptyContent, snapshot } from '../server/feed.mjs'
-import { gameCredit, studioCredit } from '../src/lib/photos.mjs'
+import { gameCredit, studioCredit, photoSrc } from '../src/lib/photos.mjs'
 
 const port = String(20000 + Math.floor(Math.random() * 20000))
 const root = 'http://127.0.0.1:' + port
@@ -112,7 +112,7 @@ try {
       assert.equal($('.strip .streak i').length, 5)
       assert.equal($('.coverActions a').length, 2)
       assert.equal($('.legacy')[0].getAttribute('href'), '/history?season=1984#replay')
-      assert.equal($('.legacy img')[0].getAttribute('src'), '/images/at-the-line.jpg')
+      assert.equal($('.legacy img')[0].getAttribute('src'), photoSrc('/images/at-the-line.jpg'))
       assert.doesNotMatch(html, /images\/(drive|tunnel|jump-shot(-hd)?)\.webp/)
     }
     if (path === '/history') {
@@ -135,7 +135,7 @@ try {
       assert.equal($('.photoCredit')[0].text, player.id === 'arionna-smith' ? gameCredit : studioCredit)
     }
     if (path === '/team') {
-      assert.equal($('#head-coach img')[0].getAttribute('src'), '/images/bobby-varney.webp')
+      assert.equal($('#head-coach img')[0].getAttribute('src'), photoSrc('/images/bobby-varney.webp'))
       assert.equal($('#head-coach a').length, 0)
       assert.equal($('.playerCard').length, 10)
       assert.equal($('.playerCard .headshot').length, data.players.length)

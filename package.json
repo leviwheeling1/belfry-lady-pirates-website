@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env server/app.mjs --dev",
-    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr",
+    "build": "node scripts/render-photos.mjs && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr",
     "typecheck": "tsc --noEmit",
     "start": "node --env-file-if-exists=.env server/app.mjs",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",

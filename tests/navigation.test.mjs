@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { photoSrc } from '../src/lib/photos.mjs'
 import { JSDOM } from 'jsdom'
 import { createServer } from 'vite'
 import { published, emptyContent, snapshot } from '../server/feed.mjs'
@@ -164,7 +165,7 @@ test('profile and final graphic dialogs use the right download and link the spon
     )
     if (path.startsWith('/cards/')) {
       await press('.artModal .tabs button:nth-child(2)')
-      const wallpaper = '/images/players/kiera-woolum-phone.jpg'
+      const wallpaper = photoSrc('/images/players/kiera-woolum-phone.jpg')
       assert.equal(document.querySelector('.lockScreen img').getAttribute('src'), wallpaper)
       assert.equal(document.querySelector('.artModal a[download]').getAttribute('href'), wallpaper)
       assert.equal(document.querySelector('.lockScreen a'), null)
@@ -216,12 +217,12 @@ test('wallpapers, both roster layouts, the stats graph and unreported free throw
   await press('.getArt')
   assert.equal(
     document.querySelector('.wallpaper a[download]').getAttribute('href'),
-    '/images/belfry-team-phone.jpg?v=players',
+    photoSrc('/images/belfry-team-phone.jpg'),
   )
   await press('.wallpaper .tabs button:nth-child(2)')
   assert.equal(
     document.querySelector('.wallArt').getAttribute('src'),
-    '/images/belfry-team-desktop.jpg?v=players',
+    photoSrc('/images/belfry-team-desktop.jpg'),
   )
   await press('[aria-label="Close wallpapers"]')
   await press('.fixtures .tabs button:nth-child(2)')
@@ -234,12 +235,12 @@ test('wallpapers, both roster layouts, the stats graph and unreported free throw
   await press('.viewMode [aria-label="Cards"]')
   assert.equal(
     document.querySelector('.squad .headshot').getAttribute('src'),
-    '/images/players/kami-dillon.webp',
+    photoSrc('/images/players/kami-dillon.webp'),
   )
   await click('/player/arionna-smith', '/team', '.squad')
   assert.equal(
     document.querySelector('.profile .headshot').getAttribute('src'),
-    '/images/players/arionna-smith-game.webp',
+    photoSrc('/images/players/arionna-smith-game.webp'),
   )
   assert.equal(document.querySelector('.shot:last-child b').textContent, '–')
   await click('/stats', '/stats', '.links')
