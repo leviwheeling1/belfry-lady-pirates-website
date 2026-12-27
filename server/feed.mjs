@@ -1,3 +1,4 @@
+import portraits from './data/roster-portraits.json' with { type: 'json' }
 import stories from './data/chapters.json' with { type: 'json' }
 import { randomUUID } from 'node:crypto'
 import saved from './data/varsity-2026.json' with { type: 'json' }
@@ -96,6 +97,9 @@ export function published(raw, content, dbIssue = false) {
     for (const line of report.players) {
       if (line.NUMBER != null) numbers.set(line.PLAYER, line.NUMBER)
     }
+  // The editor also supplies portraits to deployments without the full photo set.
+  // Use the bundled sizes, action shots and credits when the selected image is the same portrait.
+  const defaults = raw.season === portraits.season ? portraits.players : {}
   const players = raw.players.map((p) => {
     const id = slug(p.PLAYER),
       edit = content.players[id] ?? {}
@@ -111,7 +115,7 @@ export function published(raw, content, dbIssue = false) {
       bio: edit.bio || '',
       position: edit.position || p.position || '',
       grade: edit.grade || p.grade || '',
-      photo: edit.photo || '',
+      photo: edit.photo === defaults[id] ? '' : edit.photo || '',
     }
   })
   const games = raw.schedule

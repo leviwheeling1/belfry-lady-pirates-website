@@ -1,3 +1,4 @@
+import portraits from '../server/data/roster-portraits.json' with { type: 'json' }
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { snapshot, emptyContent, published, createStore, refresh } from '../server/feed.mjs'
@@ -45,6 +46,17 @@ test('calendar uses local Kentucky times across DST and escapes metadata', () =>
   assert.match(s, /DTSTART:20270326T230000Z/)
   assert.ok(s.includes('Test\\, name\\nEND\\:VEVENT') || s.includes('Test\\, name\\nEND:VEVENT'))
   assert.equal(s.split('\r\nEND:VEVENT').length, 3)
+})
+test('only the matching season portrait uses the full team photo set, and custom uploads win', () => {
+  const id = 'macee-lester'
+  const read = (photo, data = snapshot) =>
+    published(data, { ...emptyContent, players: { [id]: { photo } } }).players.find((p) => p.id === id).photo
+  const team = portraits.players[id]
+  const custom = '/media/5d5e2ce7-f2cb-427f-8f1e-54f2ceaeec20.webp'
+  assert.equal(read(team), '')
+  assert.equal(read(custom), custom)
+  assert.equal(read(team, { ...snapshot, season: '2027-28' }), team)
+  assert.equal(read(portraits.players['jordyn-neal']), portraits.players['jordyn-neal'])
 })
 test('edited fields survive a refresh, unpublished histories stay private, changed results detach old boxes', () => {
   const prior = structuredClone(snapshot)
