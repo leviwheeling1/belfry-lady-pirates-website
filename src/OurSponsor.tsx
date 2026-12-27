@@ -26,10 +26,6 @@ export function OurSponsor() {
             For more than 25 years, Dr. Duncan has cared for families on both sides of the Tug Fork. She
             founded and owns Duncan Family Dentistry in South Williamson, Kentucky.
           </p>
-          <p>
-            She studied biology at Morehead State and earned her dental degree at the University of Louisville
-            in 2000.
-          </p>
           <a href={sponsor} className="practiceLink">
             Visit Duncan Family Dentistry
           </a>
