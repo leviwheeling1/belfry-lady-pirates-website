@@ -76,6 +76,12 @@ export function findTeam(data: Data, input: string): Hit[] {
       href: '/stats',
       terms: 'statistics averages totals shooting',
     },
+    {
+      title: 'Dr. Tiffany Todd Duncan',
+      subtitle: 'Our Sponsor',
+      href: '/sponsor',
+      terms: 'Duncan Family Dentistry dental dentist south williamson women sports',
+    },
     { title: 'Records', subtitle: 'History', href: '/history?view=Records', terms: 'champions' },
   ]
   return hits

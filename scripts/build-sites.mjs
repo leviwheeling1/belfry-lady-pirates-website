@@ -38,6 +38,7 @@ for (const name of [
   'images/jersey.webp',
   'images/at-the-line.jpg',
   'images/bobby-varney.webp',
+  'images/tiffany-duncan.webp',
   ...(await readdir(join(client, 'assets'))).map((f) => 'assets/' + f),
 ]) {
   const buf = await readFile(join(name.startsWith('assets/') ? client : 'public', name))
@@ -92,6 +93,7 @@ const paths = new Set([
   '/schedule',
   '/stats',
   '/history',
+  '/sponsor',
   ...fallback.players.map((p) => '/player/' + p.id),
   ...fallback.schedule.map((g) => '/game/' + g.id),
 ])

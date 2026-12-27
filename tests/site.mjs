@@ -54,11 +54,13 @@ try {
     '/stats',
     '/schedule',
     '/history',
+    '/sponsor',
     '/admin',
     ...data.players.map((p) => '/player/' + p.id),
     ...data.schedule.map((g) => '/game/' + g.id),
   ])
   const images = new Map([
+    ['/images/tiffany-duncan.webp', [680, 858, false]],
     ['/images/arena.webp', [1942, 809, false]],
     ['/images/bobby-varney.webp', [768, 1152, false]],
     ['/images/at-the-line.jpg', [2048, 1293, false]],
@@ -114,6 +116,16 @@ try {
       assert.equal($('.legacy')[0].getAttribute('href'), '/history?season=1984#replay')
       assert.equal($('.legacy img')[0].getAttribute('src'), photoSrc('/images/at-the-line.jpg'))
       assert.doesNotMatch(html, /images\/(drive|tunnel|jump-shot(-hd)?)\.webp/)
+    }
+    if (path === '/sponsor') {
+      assert.match($('title')[0].text, /Dr. Tiffany Todd Duncan/)
+      assert.equal($('.partnerPhoto img')[0].getAttribute('src'), '/images/tiffany-duncan.webp')
+      assert.equal($('.partnerIntro a').length, 2)
+      for (const a of $('.partnerIntro a'))
+        assert.equal(a.getAttribute('href'), 'https://duncanfamilydental.com')
+      assert.equal($('.links a[aria-current]')[0].getAttribute('href'), '/sponsor')
+      assert.equal($('.footMain a[href="/sponsor"]').length, 1)
+      assert.equal($('.partnerThanks a')[0].getAttribute('href'), '/history?season=1984&round=3')
     }
     if (path === '/history') {
       assert.equal($('.banner').length, 6)

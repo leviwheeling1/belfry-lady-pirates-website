@@ -18,6 +18,7 @@ export const nav = [
   ['/team', 'Roster'],
   ['/stats', 'Stats'],
   ['/history', 'History'],
+  ['/sponsor', 'Our Sponsor'],
 ]
 export function Brand({ onHome }: { onHome?: () => void }) {
   return (

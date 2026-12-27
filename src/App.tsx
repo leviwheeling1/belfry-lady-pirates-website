@@ -21,6 +21,7 @@ import { Home } from './Home'
 import { Schedule, GamePage } from './Schedule'
 import { Team, Profile, Stats } from './Players'
 import { History } from './History'
+import { OurSponsor } from './OurSponsor'
 const Editor = import.meta.env.MODE === 'sites' ? null : lazy(() => import('./Editor'))
 function Owner({ update }: { update: (d: Data) => void }) {
   const [ready, enable] = useState(false)
@@ -154,6 +155,7 @@ function Route({
   if (path === '/team') return <Team data={data} />
   if (path === '/stats') return <Stats data={data} />
   if (path === '/history') return <History data={data} />
+  if (path === '/sponsor') return <OurSponsor />
   if (Editor && path === '/admin') return <Owner update={update} />
   const game = data.schedule.find((x) => gameLink(x) === path)
   const player = data.players.find((p) => playerLink(p) === path)

@@ -1,0 +1,233 @@
+.partnerStory {
+  overflow: clip;
+  background: var(--black);
+}
+.partnerIntro {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 53% 39%;
+  grid-template-rows: auto auto;
+  column-gap: 6%;
+  padding-block: clamp(56px, 6vw, 118px);
+}
+.partnerIntro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #0b0b0c 5%, #0b0b0ce3 37%, #0b0b0c4d),
+    linear-gradient(0deg, #0b0b0cbd, transparent 52%),
+    url(/images/arena.webp) 76% center / cover;
+}
+.partnerName {
+  align-self: end;
+  animation: enter 0.55s var(--ease) both;
+}
+.partnerName h1 {
+  font-size: min(8.3vw, 148px);
+  line-height: 1.04;
+}
+.partnerName .eyebrow {
+  font-size: 0.875rem;
+  margin-bottom: clamp(22px, 2.1vw, 42px);
+}
+.partnerPhoto {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  position: relative;
+  align-self: center;
+  isolation: isolate;
+  animation: portraitIn 0.75s var(--ease) both;
+}
+.partnerPhoto::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4% -3.8% -2.7% 6%;
+  background: var(--red);
+  transform: rotate(1.6deg);
+  transition: transform 0.48s var(--ease);
+}
+.partnerPhoto:hover::before {
+  transform: rotate(3deg);
+}
+.partnerPhoto img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 680/858;
+}
+.partnerPhoto::after {
+  content: '';
+  position: absolute;
+  width: 20%;
+  aspect-ratio: 1;
+  bottom: 5%;
+  left: -7%;
+  rotate: -9deg;
+  background: var(--black) url(/flag.svg) center / 66% auto no-repeat;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--red);
+}
+@keyframes portraitIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(1.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.partnerBio {
+  max-width: 51ch;
+  margin-top: clamp(24px, 2.2vw, 40px);
+  margin-right: 4%;
+  animation: enter 0.6s 0.08s var(--ease) both;
+}
+.partnerBio p,
+.partnerThanks p {
+  font-size: clamp(1rem, 1.27vw, 1.36rem);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.partnerBio p {
+  color: #d6d3cd;
+}
+.partnerBio p + p,
+.partnerThanks p + p {
+  margin-top: 0.85em;
+}
+.practiceLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(25px, 2.4vw, 46px);
+  min-height: 52px;
+  font: 700 1.125rem/1.15 var(--sport);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #ca1224;
+  color: white;
+  padding: 14px 26px;
+  transition:
+    background-color 0.22s,
+    color 0.22s;
+}
+.practiceLink:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.partnerThanks {
+  background: var(--paper);
+  color: var(--ink);
+  padding-block: clamp(46px, 6.5vw, 116px);
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 8%;
+}
+.partnerThanks h2 {
+  font-size: min(6.65vw, 115px);
+  line-height: 1.06;
+}
+.partnerThanks em {
+  display: block;
+  color: #b51120;
+  font:
+    italic 400 0.84em/1.2 Georgia,
+    serif;
+  text-transform: none;
+  letter-spacing: -0.055em;
+}
+.partnerThanks p {
+  max-width: 49ch;
+}
+.partnerThanks a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: #bd1427;
+}
+.partnerThanks a:hover {
+  color: #a41421;
+}
+.partnerSign {
+  margin-top: 24px;
+  width: clamp(118px, 9vw, 169px);
+  height: auto;
+  padding: 12px 17px;
+  transform: rotate(-4deg);
+  background: var(--black);
+}
+@media (min-width: 881px) and (max-width: 1120px) {
+  .links,
+  .footMain nav {
+    gap: clamp(13px, 1.75vw, 20px);
+  }
+  .links a,
+  .footMain nav a {
+    font-size: 1rem;
+    letter-spacing: 0.035em;
+  }
+  .findTeam {
+    margin-left: 12px;
+  }
+}
+@media (max-width: 880px) {
+  .drawer nav a:nth-child(6) {
+    animation-delay: 0.25s;
+  }
+  .drawer nav a {
+    font-size: clamp(32px, min(10.8vw, 6.3svh), 66px);
+    padding-block: 1.35svh;
+  }
+}
+@media (max-width: 700px) {
+  .partnerIntro {
+    grid-template-columns: 1fr;
+    padding-block: 36px 48px;
+    row-gap: 30px;
+  }
+  .partnerName h1 {
+    font-size: 15.2vw;
+  }
+  .partnerName .eyebrow {
+    margin-bottom: 16px;
+  }
+  .partnerPhoto {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0 4% 3% 5.5%;
+  }
+  .partnerPhoto img {
+    aspect-ratio: 1.1;
+    object-fit: cover;
+    object-position: 50% 32%;
+  }
+  .partnerBio {
+    margin: 0;
+    max-width: none;
+  }
+  .partnerThanks {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .partnerThanks h2 {
+    font-size: 12vw;
+  }
+  .footMain nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 14px;
+  }
+  .footMain nav a {
+    font-size: 1.0625rem;
+  }
+  .footMain nav a:nth-child(3n) {
+    justify-content: end;
+  }
+  .footMain nav a:nth-child(3n + 2) {
+    justify-content: center;
+  }
+}

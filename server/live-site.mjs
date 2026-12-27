@@ -122,7 +122,7 @@ export function site({ assets, template, render, pageHtml, fallback }) {
       const image = pathOf.test(path)
       if (
         !image &&
-        !/^\/(?:api\/belfry|team|stats|schedule|history|player\/[a-z0-9-]+|game\/(?:kh-|bb-)?\d+)?$/.test(
+        !/^\/(?:api\/belfry|team|stats|schedule|history|sponsor|player\/[a-z0-9-]+|game\/(?:kh-|bb-)?\d+)?$/.test(
           path,
         )
       )

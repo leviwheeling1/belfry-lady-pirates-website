@@ -182,6 +182,7 @@ export function pageTitle({ path, data }: State) {
     '/team': 'Roster',
     '/stats': 'Stats',
     '/history': 'History',
+    '/sponsor': 'Our Sponsor · Dr. Tiffany Todd Duncan',
     '/admin': 'Team editor',
   }
   const name = game ? 'Belfry ' + game.site + ' ' + other(game) : player?.PLAYER || names[path]

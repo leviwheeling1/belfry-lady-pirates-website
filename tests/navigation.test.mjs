@@ -101,7 +101,7 @@ test('one persistent masthead across clicks, player transitions and history chan
   check('/', '/')
   await click('/player/kiera-woolum', '/team', '.rail')
   await click('/player/addison-marcum', '/team', '.neighbors')
-  for (const path of ['/stats', '/history', '/team', '/schedule', '/']) {
+  for (const path of ['/stats', '/history', '/sponsor', '/team', '/schedule', '/']) {
     await click(path, path, '.links')
   }
   await click('/game/106238028', '/schedule', '.strip')
@@ -120,6 +120,8 @@ test('one persistent masthead across clicks, player transitions and history chan
 test('team search handles jersey numbers, opponents, archive rounds and profile keys', async (t) => {
   const { check, key, press, type, document } = await mount(t)
   await key('/')
+  await type('.finder input', 'Duncan Family')
+  assert.equal(document.querySelector('.finderList a').getAttribute('href'), '/sponsor')
   await type('.finder input', 'Marshall County')
   assert.equal(document.querySelector('.finderList a').getAttribute('href'), '/history?season=1984&round=3')
   await type('.finder input', 'Kathy Spinks')
