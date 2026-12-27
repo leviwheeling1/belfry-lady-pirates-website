@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: belfry-lady-pirates
+    runtime: node
+    region: virginia
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build && npm test && npm run test:site
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: NODE_ENV
+        value: production
+      - key: ARBITER_FETCH_ENABLED
+        value: "false"
+      - key: LADY_PIRATES_DB
+        sync: false
+      - key: LP_ADMIN_PASSWORD
+        sync: false
+      - key: LP_SESSION_SECRET
+        sync: false

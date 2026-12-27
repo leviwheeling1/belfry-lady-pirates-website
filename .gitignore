@@ -1,0 +1,20 @@
+node_modules/
+.env*
+!.env.example
+dist/
+.ssr/
+.vite/
+.local/
+.DS_Store
+*.log
+coverage/
+
+# Keep the website's licensed photographs and local preview exports out of Git.
+/public/images/players/
+/public/images/belfry-team-*.jpg
+/public/images/team-grid.webp
+/public/images/at-the-line.jpg
+/public/images/bobby-varney.webp
+/public/images/highlights/
+*.zip
+*.env

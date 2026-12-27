@@ -1,0 +1,512 @@
+/* Keep the team lettering opposite the illuminated backboard. */
+.poster {
+  --cover: clamp(515px, min(49.5vw, 100svh - var(--bar) - 119px), 890px);
+  height: var(--cover);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #120c0e;
+  display: flex;
+  align-items: center;
+}
+.art,
+.shade,
+.arena {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.art {
+  z-index: -1;
+  overflow: hidden;
+}
+.arena {
+  width: 100%;
+  height: 100%;
+  object-position: right center;
+  object-fit: cover;
+  translate: 0 var(--offset, 0);
+  animation: lights 1.3s var(--ease);
+}
+.shade {
+  background:
+    linear-gradient(0deg, #0a0a0bd9, #0a0a0b4a 9%, transparent 25%),
+    linear-gradient(90deg, #08080875 5%, #08080849 42%, transparent 73%);
+}
+.art::after {
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+}
+.mastArt {
+  --mark-width: min(52%, calc(var(--cover) * 1.025), 880px);
+  width: var(--mark-width);
+  margin-left: calc(36% - var(--mark-width) / 2);
+  text-align: center;
+  position: relative;
+}
+.wordmark {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 5px #10060945);
+  animation: screenPrint 0.8s 0.06s var(--ease) both;
+}
+.coverActions {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(18px, 2.1vw, 36px);
+  gap: clamp(10px, 1.2vw, 26px);
+  padding-right: 5%;
+  animation: enter 0.7s 0.27s var(--ease) both;
+}
+.slashButton {
+  display: inline-flex;
+  gap: clamp(16px, 1.8vw, 35px);
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(48px, 3.8vw, 66px);
+  padding: 10px clamp(20px, 2.2vw, 48px);
+  position: relative;
+  isolation: isolate;
+  font: 700 clamp(18px, 1.32vw, 25px)/1 var(--sport);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: #fff;
+  transition: color 0.2s;
+}
+.slashButton::before,
+.slashButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: skew(-10deg);
+  background: #d81429;
+  z-index: -1;
+}
+.slashButton.ghost::before {
+  background: #11111188;
+  box-shadow: inset 0 0 0 1px #ffffffa6;
+}
+.slashButton::after {
+  background: var(--paper);
+  transform: skew(-10deg) scaleX(0);
+  transform-origin: 0;
+  transition: transform 0.4s var(--ease);
+}
+.slashButton svg {
+  width: 19px;
+  transition: transform 0.38s var(--ease);
+}
+.slashButton:is(:hover, :focus-visible) {
+  color: var(--black);
+}
+.slashButton:is(:hover, :focus-visible)::after {
+  transform: skew(-10deg) scaleX(1);
+}
+.slashButton:hover svg {
+  transform: translateX(4px);
+}
+.getArt {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  position: absolute;
+  bottom: 5%;
+  right: var(--pad);
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 650;
+  text-shadow: 0 1px 4px #000;
+  animation: enter 0.7s 0.32s var(--ease) both;
+}
+.getArt:hover svg {
+  color: var(--hot);
+}
+.wallpaper[open] {
+  grid-template-columns: min(90vw, 960px);
+  justify-items: center;
+  overflow: auto;
+}
+.wallpaper .spread {
+  width: 100%;
+}
+.wallArt {
+  width: 100%;
+  height: min(66dvh, 760px);
+  object-fit: contain;
+  animation: enter 0.35s var(--ease);
+}
+.wallpaper .go {
+  min-height: 48px;
+}
+.today .arena,
+.win .arena {
+  filter: saturate(1.22) brightness(1.27);
+}
+.today .coverActions a:first-child,
+.win .coverActions a:first-child {
+  letter-spacing: 0.02em;
+}
+body:has(.intro[open]) .poster * {
+  animation: none;
+}
+@keyframes lights {
+  from {
+    scale: 1.055;
+    opacity: 0.45;
+  }
+}
+@keyframes screenPrint {
+  from {
+    opacity: 0;
+    transform: translate(-3%, 7%) rotate(-3deg) scale(0.96);
+  }
+}
+
+/* Match ticket, adjacent result and season record */
+.strip {
+  --gutter: clamp(22px, 3.2vw, 70px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.91fr);
+  padding-right: var(--pad);
+  background: var(--black);
+  border-bottom: 1px solid var(--hair);
+  min-height: 119px;
+}
+.strip > a {
+  position: relative;
+  min-width: 0;
+}
+.strip a:focus-visible {
+  outline-offset: -4px;
+}
+.match {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.1vw, 40px);
+  padding: 19px var(--gutter) 19px var(--pad);
+}
+.match time {
+  font: 700 clamp(15px, 1.24vw, 22px)/1 var(--sport);
+  letter-spacing: 0.17em;
+  text-align: center;
+  text-transform: uppercase;
+  padding-right: clamp(18px, 2vw, 40px);
+  border-right: 1px dashed #100f105e;
+  color: var(--hot);
+}
+.match time b {
+  display: block;
+  margin-top: 4px;
+  font: 400 clamp(40px, 3.4vw, 65px)/1 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.match h2,
+.strip strong {
+  font: 700 clamp(27px, 2.3vw, 46px)/1 var(--sport);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.match .eyebrow,
+.strip .label {
+  font-size: clamp(10px, 0.74vw, 14px);
+  letter-spacing: 0.11em;
+  gap: 7px;
+  margin: 0;
+  color: var(--muted);
+}
+.match .eyebrow {
+  color: var(--hot);
+  margin-bottom: 5px;
+}
+.match .eyebrow::before {
+  display: none;
+}
+.match em,
+.gameStage em,
+.gameRow em {
+  font-size: 0.82em;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+.match > div > span,
+.latest > span:not(.label) {
+  display: block;
+  font-size: clamp(14px, 1vw, 20px);
+}
+.match > div > span {
+  margin-top: 5px;
+  color: var(--muted);
+}
+.match .circle {
+  height: clamp(42px, 3.55vw, 68px);
+  background: var(--red);
+  border-color: var(--red);
+  margin-left: auto;
+  color: white;
+}
+a.match:hover > .circle {
+  background: var(--ink);
+  color: var(--paper);
+}
+.strip.today .match,
+.strip.final .match {
+  background: #cb0c22;
+  color: white;
+  --muted: #fff;
+  --hot: white;
+}
+.strip:is(.today, .final) .match time {
+  border-color: #ffffff82;
+}
+.strip:is(.today, .final) .match time b {
+  color: inherit;
+}
+.strip:is(.today, .final) .match:not(:hover) .circle {
+  background: var(--paper);
+  color: var(--ink);
+}
+.latest,
+.record {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 17px 34px 17px var(--gutter);
+}
+.latest {
+  margin-right: var(--gutter);
+}
+.record::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 19%;
+  bottom: 19%;
+  border-left: 1px solid var(--hair);
+}
+.strip a > svg {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 10px);
+  transition:
+    transform 0.25s,
+    color 0.25s;
+}
+.strip a:hover > svg {
+  color: var(--hot);
+  transform: translate(3px, -3px);
+}
+.latest span:not(.label) {
+  color: #dfdeda;
+  overflow-wrap: anywhere;
+}
+.streak {
+  display: flex;
+  gap: 5px;
+  padding-block: 2px;
+  padding-left: 2px;
+}
+.streak i {
+  font-size: 10px;
+  text-align: center;
+  width: 18px;
+  line-height: 17px;
+  font-weight: 850;
+  color: #f4f3ec;
+  background: #3b3a3e;
+  transform: skewX(-10deg);
+}
+.streak .w {
+  background: #cb1126;
+}
+.fixtures .go {
+  margin-top: 23px;
+}
+.fixtures .tabs button:is(:hover, [aria-pressed='true']) {
+  color: var(--ink);
+}
+@media (min-width: 1920px) {
+  .strip {
+    grid-template-columns: minmax(0, calc(var(--pad) + 740px)) 1fr 0.85fr;
+  }
+}
+@media (max-width: 1110px) {
+  .poster {
+    --cover: clamp(430px, 55vw, 555px);
+  }
+  .strip {
+    --gutter: 2.45vw;
+  }
+  .coverActions {
+    padding-right: 2%;
+  }
+  .getArt {
+    right: 3vw;
+    bottom: 3%;
+  }
+}
+@media (max-width: 880px) {
+  .strip {
+    grid-template-columns: 1.1fr 0.9fr;
+    --gutter: var(--pad);
+    padding-right: 0;
+  }
+  .match {
+    grid-column: 1/-1;
+    padding-block: 16px;
+  }
+  .latest,
+  .record {
+    padding-block: 15px;
+  }
+  .latest {
+    margin-right: var(--pad);
+  }
+  .record {
+    padding-right: calc(var(--pad) + 20px);
+  }
+  .record > svg {
+    margin-right: var(--pad);
+  }
+  .slashButton {
+    min-height: 46px;
+    font-size: 17px;
+    padding-inline: 17px;
+    gap: 10px;
+  }
+  .getArt {
+    height: 44px;
+    width: 44px;
+    border-radius: 50%;
+    background: #100c0ddd;
+    border: 1px solid #fff7;
+    justify-content: center;
+  }
+  .getArt span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+@media (max-width: 700px) {
+  .poster {
+    --cover: clamp(374px, min(113vw, 100svh - var(--bar) - 103px), 616px);
+    justify-content: center;
+    padding-top: 22px;
+  }
+  .arena {
+    object-position: 58% center;
+  }
+  .shade {
+    background: linear-gradient(0deg, #0b090bdb, #0d0b0e65 27%, #08050747 73%, #08060921);
+  }
+  .mastArt {
+    width: min(86vw, calc(var(--cover) * 0.83));
+    margin: 0;
+  }
+  .wordmark {
+    filter: drop-shadow(1px 2px 0 #080609) drop-shadow(0 4px 6px #080607bf);
+  }
+  .getArt {
+    top: 14px;
+    right: var(--pad);
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .coverActions {
+    gap: 12px;
+    margin-top: clamp(20px, 6vw, 30px);
+    padding: 0;
+  }
+  .slashButton {
+    padding-inline: 15px;
+    font-size: 16px;
+    gap: 9px;
+    white-space: nowrap;
+    min-height: 44px;
+    flex: 1;
+  }
+  .slashButton svg {
+    width: 17px;
+  }
+  .strip strong {
+    font-size: 26px;
+  }
+  .strip .label,
+  .match .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.075em;
+  }
+  .match {
+    gap: 4.3vw;
+    min-height: 103px;
+  }
+  .match time {
+    padding-right: 4.3vw;
+  }
+  .match .circle {
+    height: 38px;
+  }
+  .match .circle svg {
+    width: 20px;
+  }
+  .match h2 {
+    font-size: clamp(23px, 6vw, 32px);
+  }
+  .match > div > span,
+  .latest > span:not(.label) {
+    font-size: 13px;
+  }
+  .strip a > svg {
+    top: 16px;
+    width: 16px;
+  }
+  .latest,
+  .record {
+    padding-right: 10px;
+  }
+  .record {
+    padding-right: var(--pad);
+  }
+  .record svg {
+    display: none;
+  }
+  .fixtures .sectionHead {
+    display: grid;
+    gap: 12px;
+  }
+  .fixtures .gameRow .site {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .match {
+    gap: 12px;
+  }
+  .match time {
+    padding-right: 13px;
+  }
+  .match h2 {
+    font-size: 21px;
+  }
+  .match .circle {
+    height: 33px;
+  }
+  .latest > svg {
+    display: none;
+  }
+  .strip .label {
+    font-size: 9px;
+  }
+  .slashButton {
+    font-size: 15px;
+    padding-inline: 12px;
+  }
+  .getArt {
+    right: 9px;
+    top: 10px;
+  }
+}

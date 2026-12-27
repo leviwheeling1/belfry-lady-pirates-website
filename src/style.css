@@ -1,0 +1,18 @@
+@import './shell.css';
+@import './season.css';
+@import './archive.css';
+@import './editor.css';
+@import './small.css';
+@import './cover.css';
+@import './team-cover.css';
+@import './numbers.css';
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

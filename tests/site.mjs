@@ -1,0 +1,214 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import sharp from 'sharp'
+import assert from 'node:assert/strict'
+import { parse } from 'node-html-parser'
+const load = (s) => {
+  const root = parse(s)
+  return (key) => (typeof key === 'string' ? root.querySelectorAll(key) : key)
+}
+import { render } from '../.ssr/entry-server.js'
+import { published, emptyContent, snapshot } from '../server/feed.mjs'
+import { gameCredit, studioCredit } from '../src/lib/photos.mjs'
+
+const port = String(20000 + Math.floor(Math.random() * 20000))
+const root = 'http://127.0.0.1:' + port
+const server = spawn(process.execPath, ['server/app.mjs'], {
+  env: { PATH: process.env.PATH, PORT: port, NODE_ENV: 'production' },
+  stdio: ['ignore', 'pipe', 'inherit'],
+})
+try {
+  await once(server.stdout, 'data', { signal: AbortSignal.timeout(12000) })
+  const response = await fetch(root + '/api/belfry')
+  const data = await response.json()
+  assert.equal(data.players.length, 10)
+  assert.equal((await fetch(root + '/healthz')).status, 200)
+  assert.equal((await fetch(root + '/api/admin')).status, 503)
+  for (const forbidden of [
+    '/admin/readme',
+    '/api/other',
+    '/server/db.mjs',
+    '/.local/production.env',
+    '/.env',
+    '/src/Editor.tsx',
+    '/game/123',
+    '/player/missing',
+    '/cards/missing.png',
+    '/images/jump-shot.webp',
+    '/images/jump-shot-hd.webp',
+    '/images/tunnel.webp',
+    '/gallery',
+    '/gallery?photo=5142-bw',
+    '/images/highlights/5228.jpg',
+    '/images/highlights/5142-bw.webp',
+    '/images/highlights/5228-sm.webp',
+    '/images/belfry-phone.jpg',
+    '/images/belfry-desktop.jpg',
+    '/no-such-page',
+  ]) {
+    assert.equal((await fetch(root + forbidden)).status, 404, forbidden)
+  }
+  const pages = new Set([
+    '/',
+    '/team',
+    '/stats',
+    '/schedule',
+    '/history',
+    '/admin',
+    ...data.players.map((p) => '/player/' + p.id),
+    ...data.schedule.map((g) => '/game/' + g.id),
+  ])
+  const images = new Map([
+    ['/images/arena.webp', [1942, 809, false]],
+    ['/images/bobby-varney.webp', [768, 1152, false]],
+    ['/images/at-the-line.jpg', [2048, 1293, false]],
+    ['/images/team-grid.webp', [640, 800, false]],
+    ['/images/jersey.webp', [1122, 1402, true]],
+    ['/images/belfry-team-phone.jpg', [1290, 2796, false]],
+    ['/images/belfry-team-desktop.jpg', [2560, 1440, false]],
+  ])
+  const assets = new Set(['/grain.svg', '/images/ball.webp', '/images/rafters.webp', ...images.keys()])
+  for (const path of pages) {
+    const r = await fetch(root + path)
+    assert.equal(r.status, 200, path)
+    assert.match(r.headers.get('content-type'), /text\/html/)
+    assert.ok(r.headers.get('content-security-policy').includes("script-src 'self'"))
+    const html = await r.text()
+    assert.doesNotMatch(html, /<!--app-->|<!--data-->|postgresql:\/\/|LP_ADMIN_PASSWORD|<template data-msg=/)
+    const $ = load(html)
+    assert.equal(JSON.parse($('#season')[0].text).path, path)
+    assert.equal($('main').length, 1)
+    assert.doesNotMatch(html, /\/gallery|images\/highlights\/|data-photo=|photoswipe/i)
+    assert.equal($('header.mast').length, 1, path)
+    assert.equal($('.footEnd span').length, 1, path)
+    assert.deepEqual(
+      $('.photoBylines b').map((el) => el.text),
+      [gameCredit, studioCredit],
+    )
+    assert.doesNotMatch(
+      $('footer')[0].text + $('main')[0].text,
+      /season snapshot|season data|last available data|updated dec 26|stats from \d+ games|of \d+ box scores/i,
+      path,
+    )
+    if (path !== '/admin') assert.equal($('h1').length, 1, path)
+    assert.equal($('.sponsor').length, 2)
+    $('.sponsor').forEach((a) => assert.equal($(a).getAttribute('href'), 'https://duncanfamilydental.com'))
+    $('a[href^="/"]').forEach((a) =>
+      assert.ok(pages.has($(a).getAttribute('href').split('?')[0]), $(a).getAttribute('href')),
+    )
+    $('script[src],link[href],img[src]').forEach((a) =>
+      assets.add($(a).getAttribute('src') || $(a).getAttribute('href')),
+    )
+    if (path === '/') {
+      assert.deepEqual(
+        $('.poster img.arena,.poster img.wordmark').map((img) => img.getAttribute('src')),
+        ['/images/arena.webp', '/images/team-mark.svg'],
+      )
+      assert.equal($('head link[rel="preload"][as="image"]')[0].getAttribute('href'), '/images/arena.webp')
+      assert.equal($('.coverPhotos .lead').length, 1)
+      assert.equal($('.coverPhotos .wing').length, 2)
+      assert.equal($('.featureControls a').length, 1)
+      assert.equal($('.rail .headshot').length, data.players.length)
+      assert.equal($('.strip .streak i').length, 5)
+      assert.equal($('.coverActions a').length, 2)
+      assert.equal($('.legacy')[0].getAttribute('href'), '/history?season=1984#replay')
+      assert.equal($('.legacy img')[0].getAttribute('src'), '/images/at-the-line.jpg')
+      assert.doesNotMatch(html, /images\/(drive|tunnel|jump-shot(-hd)?)\.webp/)
+    }
+    if (path === '/history') {
+      assert.equal($('.banner').length, 6)
+      assert.equal($('.stageList button').length, 4)
+      assert.equal($('.scoreClock b')[0].text, '0:31')
+      assert.equal($('#replay .scoreClock svg').length, 3)
+    }
+    if (path === '/schedule') assert.equal($('.gameRow').length, 30)
+    if (path === '/stats') {
+      assert.doesNotMatch(html, /Compare players|Head to head|Swap players|#compare/i)
+      assert.equal($('tbody tr').length, 10)
+      assert.equal($('.margins button').length, 10)
+    }
+    if (path.startsWith('/player/')) {
+      assert.equal($('.shot').length, 3)
+      const player = data.players.find((p) => path === '/player/' + p.id)
+      assert.equal($('.profile .headshot')[0].getAttribute('alt'), player.PLAYER)
+      assert.ok($('.profile .headshot')[0].getAttribute('src').includes(player.id))
+      assert.equal($('.photoCredit')[0].text, player.id === 'arionna-smith' ? gameCredit : studioCredit)
+    }
+    if (path === '/team') {
+      assert.equal($('#head-coach img')[0].getAttribute('src'), '/images/bobby-varney.webp')
+      assert.equal($('#head-coach a').length, 0)
+      assert.equal($('.playerCard').length, 10)
+      assert.equal($('.playerCard .headshot').length, data.players.length)
+    }
+    if (path === '/game/103970509')
+      assert.match($('main')[0].text, /Belfry scored 58. The box score lists 57\./)
+  }
+  for (const url of assets) {
+    const asset = await fetch(root + url)
+    assert.equal(asset.status, 200, url)
+    assert.doesNotMatch(asset.headers.get('content-type'), /text\/html/, url)
+    if (images.has(url)) {
+      const { width, height, hasAlpha } = await sharp(Buffer.from(await asset.arrayBuffer())).metadata()
+      assert.deepEqual([width, height, hasAlpha], images.get(url), url)
+    } else await asset.body?.cancel()
+  }
+  const now = Date.parse('2027-01-07T09:30:00Z')
+  const playerImages = new Set()
+  for (const p of data.players) {
+    const r = await fetch(root + '/cards/' + p.id + '.png')
+    assert.equal(r.status, 200)
+    assert.equal(r.headers.get('content-type'), 'image/png')
+    assert.equal(r.headers.get('cache-control'), 'no-cache')
+    const { width, height, format } = await sharp(Buffer.from(await r.arrayBuffer())).metadata()
+    assert.deepEqual([width, height, format], [1080, 1350, 'png'])
+    playerImages.add(r.headers.get('etag'))
+  }
+  assert.equal(playerImages.size, data.players.length)
+  console.log(playerImages.size + ' individual player cards passed.')
+  for (const g of data.schedule.filter((g) => data.boxScores[g.id])) {
+    const r = await fetch(root + '/results/' + g.id + '.png')
+    assert.equal(r.status, 200)
+    const { width, height, format } = await sharp(Buffer.from(await r.arrayBuffer())).metadata()
+    assert.deepEqual([width, height, format], [1080, 1350, 'png'])
+  }
+  assert.equal((await fetch(root + '/results/105886234.png')).status, 404)
+  console.log(
+    'All ' + data.finals + ' score graphics generated at 1080 × 1350. Scheduled game has no graphic.',
+  )
+  // A full cycle of Eastern dates must give everyone a first look, even when
+  // the same player leads the scoring table throughout.
+  const leads = new Set()
+  for (let i = 0; i < data.players.length; i++) {
+    const $ = load(render({ path: '/', data, now: now + i * 86400000 }).html)
+    const link = $('.featureName')[0].getAttribute('href')
+    assert.ok($('.lead')[0].getAttribute('src').includes(link.split('/').pop()))
+    leads.add(link)
+  }
+  assert.deepEqual(leads, new Set(data.players.map((p) => '/player/' + p.id)))
+  const game = '105886234'
+  for (const [status, selector] of [
+    ['Scheduled', '.today'],
+    ['W 50-48', '.final.win'],
+    ['L 48-50', '.final'],
+    ['Cancelled', '.season'],
+  ]) {
+    const preview = published(snapshot, { ...emptyContent, games: { [game]: { status } } })
+    const $ = load(render({ path: '/', now, data: preview }).html)
+    assert.equal($('.poster' + selector).length, 1)
+    assert.equal($('.match')[0].getAttribute('href') === '/game/' + game, status !== 'Cancelled')
+    assert.equal(
+      $('.coverActions a')[0].getAttribute('href'),
+      status === 'Cancelled' ? '/schedule' : '/game/' + game,
+    )
+  }
+  const offseason = load(render({ path: '/', data, now: Date.parse('2027-07-07') }).html)
+  assert.equal(offseason('.strip.archive .match')[0].getAttribute('href'), '/history')
+  console.log(
+    pages.size +
+      ' rendered routes and ' +
+      assets.size +
+      ' static assets passed. Schedule modes, sponsor links, privacy checks and archive markup passed.',
+  )
+} finally {
+  server.kill('SIGTERM')
+}

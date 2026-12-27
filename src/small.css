@@ -1,0 +1,775 @@
+@media (max-width: 1110px) {
+  :root {
+    --pad: 4vw;
+  }
+  .playerCard {
+    flex-basis: calc((100% - 2 * var(--gap)) / 3);
+  }
+  .squad {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tournament {
+    gap: 5%;
+    grid-template-columns: 41% 1fr;
+  }
+  .gameRow {
+    grid-template-columns: 12% 9% minmax(0, 1fr) auto 23px;
+  }
+  .heading,
+  .sectionHead {
+    flex-wrap: wrap;
+  }
+  .identity h1 {
+    font-size: 8vw;
+  }
+  .gameStage h1 {
+    font-size: 7vw;
+  }
+}
+@media (max-width: 880px) {
+  .links {
+    display: none;
+  }
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    justify-content: center;
+    gap: 7px;
+    padding-inline: 8px;
+    width: 46px;
+    height: 46px;
+    margin-left: 3px;
+    margin-right: -7px;
+  }
+  .hamburger span {
+    background: var(--paper);
+    width: 28px;
+    height: 2px;
+  }
+  .hamburger span + span {
+    width: 21px;
+    background: var(--hot);
+  }
+  .mast .play {
+    display: none;
+  }
+  .findTeam {
+    margin-left: 0;
+  }
+  .drawer {
+    animation: draw 0.4s var(--ease);
+    background:
+      linear-gradient(92deg, #080809 0%, #0e0c0dd9 56%, #15090ab8),
+      url(/images/arena.webp) 76% center / cover;
+  }
+  .drawer > div {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding-block: 16px max(30px, env(safe-area-inset-bottom));
+    gap: clamp(15px, 3dvh, 32px);
+  }
+  .drawer nav {
+    margin-block: auto;
+  }
+  .drawer nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    font: 400 clamp(41px, min(12vw, 7svh), 74px)/1 var(--display);
+    text-transform: uppercase;
+    padding-block: 1.55svh;
+    border-bottom: 1px solid var(--hair);
+    animation: enter 0.5s var(--ease) both;
+  }
+  .drawer nav a:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .drawer nav a:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  .drawer nav a:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+  .drawer nav a:nth-child(5) {
+    animation-delay: 0.2s;
+  }
+  .drawer small {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .drawer nav a[aria-current] {
+    color: var(--hot);
+  }
+  .drawer nav a:not([aria-current]) svg {
+    opacity: 0.55;
+  }
+  .drawer a svg {
+    margin-left: auto;
+  }
+  .drawer button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .menuGame span {
+    font: bold 22px var(--sport);
+    letter-spacing: 0;
+  }
+  .menuGame {
+    background: var(--paper);
+    color: var(--ink);
+    text-align: right;
+    padding: 18px 16px;
+    letter-spacing: 0.04em;
+  }
+  .menuGame span {
+    text-align: left;
+    overflow-wrap: anywhere;
+    max-width: 60%;
+  }
+  .drawerFoot .label {
+    color: var(--muted);
+  }
+  .finder[open] {
+    padding: 0;
+    background: #171718;
+  }
+  .finderHead {
+    gap: 10px;
+  }
+  .finderList {
+    max-height: calc(100dvh - 92px);
+  }
+  .footMain {
+    align-items: start;
+    gap: 30px;
+    flex-direction: column;
+  }
+  .stageList button {
+    font-size: 24px;
+    gap: 9px;
+  }
+  .banner {
+    aspect-ratio: 0.8;
+  }
+  .banner span {
+    font-size: 11px;
+  }
+  .banner svg {
+    width: 11px;
+  }
+  .profileStats dl {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .logRow {
+    grid-template-columns: 11% 1fr 15% 19% 6% 19px;
+  }
+  .gameRow .site {
+    display: none;
+  }
+  .gameRow {
+    grid-template-columns: 14% minmax(0, 1fr) auto 22px;
+  }
+  .gameRow .result {
+    font-size: 22px;
+  }
+  th,
+  td {
+    padding: 16px 10px;
+  }
+  .tabs {
+    gap: 24px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .links a:focus-visible,
+  .tabs button:focus-visible {
+    outline-offset: -3px;
+  }
+  .sectionHead .pager {
+    display: none;
+  }
+  .profile {
+    gap: 5%;
+    grid-template-columns: 43% 1fr;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --pad: 5vw;
+    --bar: 70px;
+  }
+  h1 {
+    font-size: clamp(54px, 14.5vw, 96px);
+  }
+  h2 {
+    font-size: clamp(42px, 11vw, 74px);
+  }
+  .heading {
+    margin-bottom: 32px;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .heading .go {
+    min-height: 34px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.105em;
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+  .eyebrow::before {
+    height: 11px;
+    width: 9px;
+  }
+  .go {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .go svg {
+    width: 16px;
+  }
+  .mast {
+    gap: 0;
+  }
+  .mark img {
+    width: 49px;
+  }
+  .brand {
+    gap: 12px;
+  }
+  .sponsor {
+    padding: 4px 0 4px 12px;
+    gap: 4px;
+  }
+  .sponsor b {
+    font-size: clamp(14px, 4.15vw, 19px);
+  }
+  .sponsor span {
+    font-size: 8px;
+  }
+  .play {
+    height: 34px;
+  }
+  .hamburger {
+    margin-left: 7px;
+  }
+  .sectionHead {
+    margin-bottom: 22px;
+    gap: 14px;
+  }
+  .sectionHead .go {
+    min-height: 32px;
+  }
+  .playerCard {
+    flex-basis: 64%;
+  }
+  .cardName {
+    padding-top: 12px;
+  }
+  .cardName svg {
+    width: 17px;
+    height: 17px;
+  }
+  .cardName :is(h3, .tileTitle) {
+    font-size: clamp(21px, 5vw, 32px);
+  }
+  .cardName small {
+    font-size: 10px;
+  }
+  .squad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 30px;
+  }
+  .coach {
+    order: 3;
+    width: 100%;
+  }
+  .teamList a {
+    grid-template-columns: 11% minmax(0, 1fr) 23% 18px;
+    gap: 10px;
+    padding-block: 17px;
+  }
+  .teamList a b,
+  .teamList h3 {
+    font-size: clamp(20px, 5vw, 29px);
+  }
+  .teamList a small {
+    font-size: 12px;
+  }
+  .teamList a span {
+    display: none;
+  }
+  .squad .cardName svg {
+    display: none;
+  }
+  .gameRow {
+    grid-template-columns: 56px minmax(0, 1fr) auto 12px;
+    column-gap: 10px;
+    min-height: 75px;
+    padding-block: 16px;
+  }
+  .gameRow time {
+    font-size: 14px;
+  }
+  .gameRow time small {
+    font-size: 11px;
+  }
+  .gameRow svg {
+    height: 15px;
+    width: 15px;
+  }
+  .gameRow b {
+    font-size: clamp(20px, 4.6vw, 26px);
+  }
+  .gameRow .result {
+    font-size: clamp(18px, 4vw, 23px);
+    max-width: max(26vw, 86px);
+  }
+  .gameRow .result i {
+    margin-right: 3px;
+  }
+  .gameRow em {
+    margin-right: 2px;
+  }
+  .gameStage {
+    margin-inline: calc(-1 * var(--pad));
+    padding: 40px var(--pad);
+  }
+  .gameStage h1 {
+    font-size: 9.4vw;
+  }
+  .gameStage h1 span {
+    gap: 10px;
+  }
+  .gameStage h1 span + span {
+    margin-top: 13px;
+  }
+  .gameLinks {
+    gap: 10px 16px;
+  }
+  .location {
+    font-size: 14px;
+  }
+  .month {
+    margin-block: 42px;
+  }
+  .controls {
+    gap: 12px;
+  }
+  .search {
+    width: 100%;
+  }
+  .tabs {
+    gap: 20px;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    font-size: 14px;
+  }
+  .legacy {
+    min-height: max(134vw, 510px);
+    padding-block: 40px;
+    align-items: end;
+  }
+  .legacy h2 {
+    font-size: 14vw;
+  }
+  .legacy > img {
+    width: 100%;
+    height: calc(80% - 64px);
+    object-position: 17% 40%;
+    mask-image: linear-gradient(180deg, #000 55%, #000d 68%, transparent 100%);
+  }
+  .legacy::before {
+    background:
+      linear-gradient(180deg, #0c0c0d80, transparent 22%),
+      linear-gradient(30deg, var(--black) 23%, transparent 58%);
+  }
+  .legacy .go {
+    margin-top: 15px;
+  }
+  .footMain {
+    gap: 20px;
+    padding-block: 36px 16px;
+  }
+  .footMain nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .footMain nav a {
+    font-size: 14px;
+  }
+  .footEnd {
+    letter-spacing: 0.08em;
+    padding-block: 18px;
+  }
+  .profile {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .profile .portrait {
+    aspect-ratio: 1.23;
+  }
+  .profile .portrait.photographed {
+    aspect-ratio: 4/5;
+  }
+  .profile .jersey {
+    width: 86%;
+    top: 7%;
+  }
+  .identity h1 {
+    font-size: 16vw;
+  }
+  .neighbors {
+    gap: 6px;
+  }
+  .neighbors span {
+    font-size: 12px;
+    flex: none;
+  }
+  .neighbors a {
+    font-size: clamp(16px, 4.35vw, 26px);
+    gap: 5px;
+  }
+  .neighbors svg {
+    width: 16px;
+  }
+  .numbers {
+    padding: 24px 0 0;
+    margin: 20px 0 42px;
+  }
+  .numbers b {
+    font-size: clamp(32px, 9vw, 72px);
+  }
+  .numbers small {
+    font-size: 10px;
+    letter-spacing: 0.055em;
+  }
+  .numbers > div + div {
+    padding-left: 3vw;
+  }
+  .note {
+    font-size: 14px;
+  }
+  .logRow {
+    grid-template-columns: 49px 1fr 48px 20% 23px;
+    padding-block: 14px;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .logRow span {
+    font-size: 11px;
+  }
+  .logRow strong {
+    font-size: 21px;
+  }
+  .logRow svg {
+    display: none;
+  }
+  .scrollTable {
+    margin-right: calc(-1 * var(--pad));
+  }
+  th:first-child {
+    border-right: 1px solid var(--hair);
+  }
+  th small {
+    display: none;
+  }
+  th,
+  td {
+    font-size: 14px;
+    padding-block: 15px;
+  }
+  thead th {
+    font-size: 12px;
+  }
+  .archive .heading .tabs {
+    width: 100%;
+  }
+  .banners {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 14px;
+    margin-bottom: 25px;
+  }
+  .banner {
+    aspect-ratio: 0.91;
+  }
+  .banner strong {
+    font-size: 9.55vw;
+  }
+  .banner svg {
+    margin-bottom: 4%;
+  }
+  .banner span {
+    font-size: clamp(10px, 2.6vw, 16px);
+  }
+  .filterYears {
+    gap: 10px;
+  }
+  .filterYears select {
+    padding-right: 0;
+    font-size: 14px;
+  }
+  .moreYears {
+    margin-bottom: 18px;
+  }
+  .tournament {
+    grid-template-columns: 1fr;
+    gap: 37px;
+  }
+  .stageList h2 {
+    font-size: 66px;
+  }
+  .stageList button {
+    padding-block: 14px;
+    font-size: 23px;
+  }
+  .stageList button:first-of-type {
+    margin-top: 24px;
+  }
+  .scoreClock strong {
+    font-size: 11vw;
+  }
+  .scoreClock b {
+    font-size: 7vw;
+  }
+  .stories article {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 38px;
+  }
+  .stories article img {
+    width: 100%;
+  }
+  .archivePlayers article,
+  .recordBook article {
+    display: block;
+    padding-block: 30px;
+  }
+  .archivePlayers p,
+  .recordBook article > div {
+    margin: 12px 0;
+  }
+  .roster84 > div {
+    font-size: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .roster84 span {
+    font-size: 12px;
+  }
+  .editor .tabs {
+    gap: 15px;
+  }
+  .editorFields {
+    grid-template-columns: 1fr;
+  }
+  .editorFields.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .savebar {
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .savebar input {
+    width: 100%;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .savebar .solid {
+    height: 44px;
+    min-height: 0;
+  }
+  .editorStatus {
+    width: 100%;
+    font-size: 14px;
+  }
+  .editorFields.compact label {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .mast .brand {
+    gap: 8px;
+  }
+  .mast .mark img {
+    width: clamp(38px, 11.6vw, 44px);
+  }
+  .mast .sponsor {
+    padding-left: 8px;
+  }
+  .mast .sponsor b {
+    font-size: clamp(13px, 4.12vw, 15px);
+  }
+  .mast .hamburger {
+    margin-left: 0;
+    width: 44px;
+  }
+  .gameRow {
+    column-gap: 6px;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+  }
+  .gameRow svg {
+    display: none;
+  }
+  .tabs {
+    gap: 14px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .sectionHead h2 {
+    font-size: 37px;
+  }
+  .banner svg {
+    display: none;
+  }
+  .banners {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  :is(.rosterPage, .statsPage, .schedulePage, .archive) .heading h1 {
+    font-size: clamp(55px, 14.5vw, 84px);
+  }
+  :is(.rosterPage, .statsPage, .schedulePage) > .heading {
+    padding-block: 30px;
+    gap: 15px;
+    background-position:
+      center,
+      62% 44%;
+  }
+  :is(.rosterPage, .schedulePage) .heading .go {
+    min-height: 42px;
+    padding: 9px 15px;
+    font-size: 14px;
+  }
+  .bioPage .identity .numbers b {
+    font-size: clamp(34px, 9vw, 50px);
+  }
+  .bioPage .neighbors a:last-child {
+    text-align: right;
+  }
+  .bioPage .identity h1 {
+    letter-spacing: -0.02em;
+  }
+  .bioPage .profileStats dd {
+    font-size: clamp(22px, 6vw, 30px);
+  }
+  .bioPage .profileStats dl {
+    column-gap: 6px;
+  }
+  .bioPage .profileStats dt {
+    font-size: 10px;
+  }
+}
+@media (max-width: 940px) {
+  .schedulePage .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .schedulePage .controls .tabs {
+    grid-column: 1/-1;
+  }
+  .schedulePage .search {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+@media (max-width: 800px) {
+  .monthDates :is(button, div) {
+    padding: 8px 0;
+    min-height: 54px;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+  }
+  .monthDates .label {
+    font-size: 10px;
+    padding-bottom: 12px;
+  }
+  .monthDates div time {
+    margin-bottom: 13px;
+  }
+  .dateGame {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+  }
+  .dateGame b,
+  .dateGame small {
+    display: none;
+  }
+  .monthBoard h2 {
+    font-size: clamp(24px, 6.75vw, 46px);
+  }
+  .monthBoard .circle {
+    height: 44px;
+  }
+  .monthBoard .spread {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .monthBoard .pager {
+    gap: 5px;
+  }
+  .schedulePage .controls {
+    margin-bottom: 25px;
+  }
+  .monthBoard {
+    margin-top: 36px;
+  }
+}
+@media (max-width: 920px) and (min-width: 701px) {
+  .tournament {
+    grid-template-columns: 44% 1fr;
+    gap: 4%;
+  }
+  .stageList {
+    padding: 23px;
+  }
+  .stageList button {
+    font-size: 21px;
+  }
+}
+@media (max-width: 700px) {
+  .archiveSky {
+    padding: 30px var(--pad);
+    background-position: center, center, center;
+  }
+  .archiveSky .heading {
+    margin: 0;
+    gap: 14px;
+  }
+  .archiveSky .tabs {
+    justify-content: space-between;
+  }
+  .archiveSky .banners {
+    margin: 24px 0 0;
+    gap: 24px 13px;
+  }
+  .archiveSky .banner:nth-child(n + 4)::before {
+    border-top: 1px solid #c1bdb2;
+  }
+  .filterYears {
+    min-height: 62px;
+  }
+  .stageList {
+    padding: 26px;
+  }
+  .tournament {
+    margin-bottom: 22px;
+  }
+  .playback .go {
+    gap: 6px;
+  }
+  .scoreClock .digits {
+    max-width: 100%;
+  }
+}

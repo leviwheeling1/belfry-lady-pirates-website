@@ -1,0 +1,325 @@
+/* The wordmark shares the foreground with the controls. The player layer
+   bleeds behind it without taking any of the navigation's hit area. */
+.coverDeck {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  touch-action: pan-y pinch-zoom;
+}
+.withPlayers {
+  --center: 71%;
+  --wings: min(17.2vw, calc(var(--cover) * 0.375));
+}
+.withPlayers .mastArt {
+  --mark-width: min(45%, calc(var(--cover) * 1.01), 880px);
+  margin-left: calc(28.3% - var(--mark-width) / 2);
+}
+.withPlayers .getArt {
+  bottom: auto;
+  top: clamp(12px, 1.5vw, 31px);
+  min-height: 44px;
+  right: 2.75vw;
+  padding-inline: 14px;
+  border-radius: 99px;
+  background: #0a080ab8;
+  border: 1px solid #ffffff4d;
+  backdrop-filter: blur(8px);
+}
+.withPlayers .getArt:hover {
+  background: #080808;
+  border-color: #fff8;
+}
+.coverPhotos,
+.photoFrame,
+.coverPhotos::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.coverPhotos {
+  translate: 0 var(--offset, 0px);
+  background: radial-gradient(ellipse 41% 60% at var(--center) 56%, #f00822ad, #b3112444 62%, transparent);
+}
+.photoFrame {
+  isolation: isolate;
+  animation: photoIn 0.63s var(--ease) both;
+}
+.photoFrame.leaving {
+  opacity: 0;
+  animation: photoOut 0.42s ease-out both;
+}
+.photoFrame img {
+  position: absolute;
+  left: var(--center);
+  translate: -50% 0;
+  max-width: none;
+  object-fit: contain;
+  object-position: center top;
+}
+.wing {
+  width: 29vw;
+  height: 71%;
+  top: 23%;
+  filter: grayscale(1) contrast(1.09) brightness(0.81);
+  mask-image: linear-gradient(black 46%, transparent 97%);
+}
+.photoFrame .wing[src^='/media/'] {
+  mask-image: radial-gradient(ellipse closest-side, black 40%, transparent);
+}
+.photoFrame .wingLeft {
+  left: calc(var(--center) - var(--wings));
+}
+.photoFrame .wingRight {
+  left: calc(var(--center) + var(--wings));
+}
+.photoFrame[data-shot='5224'] .wingRight {
+  left: calc(var(--center) + var(--wings) * 1.075);
+}
+.photoFrame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, #1006086e 39%, #e2071e52 57%, #a0062080 73%, #ea062353 91%, #10060842);
+  mix-blend-mode: color;
+}
+.photoFrame .lead {
+  z-index: 2;
+  height: 115%;
+  width: 47vw;
+  top: 3%;
+  filter: drop-shadow(0 7px 18px #11010488);
+}
+.photoFrame[data-shot='5007'] .lead {
+  height: 116%;
+  top: 1%;
+}
+.photoFrame[data-shot='5228'] .lead {
+  height: 106%;
+  top: 1%;
+}
+.photoFrame[data-shot='5143'] .lead {
+  height: 94%;
+  top: 3%;
+  filter: drop-shadow(0 7px 18px #11010488) brightness(1.2);
+}
+.photoFrame[data-shot='4991'] .lead,
+.photoFrame[data-shot='5013'] .lead {
+  top: 5.5%;
+}
+.photoFrame[data-shot='5224'] .lead {
+  height: 104%;
+  top: 4%;
+}
+.photoFrame[data-shot='custom'] .lead {
+  mask-image: radial-gradient(ellipse closest-side, black 70%, transparent 100%);
+}
+.coverPhotos::after {
+  content: '';
+  inset: 0 0 -1px;
+  background: linear-gradient(0deg, #0a090b 0, #0a090bf0 3%, #10080ada 9%, transparent 27%);
+}
+.featureControls {
+  position: absolute;
+  bottom: 3.4%;
+  display: flex;
+  align-items: center;
+  left: var(--center);
+  translate: -50% 0;
+  gap: 2px;
+  text-shadow: 0 1px 5px #000;
+}
+.featureName,
+.featureControls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  transition:
+    color 0.22s ease,
+    background 0.22s ease;
+}
+.featureName {
+  font: 700 clamp(21px, 1.72vw, 32px)/1 var(--sport);
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: 0.035em;
+  gap: 9px;
+  min-width: clamp(185px, 16vw, 282px);
+}
+.featureName svg {
+  color: var(--hot);
+}
+.featureControls button {
+  width: 44px;
+  border-radius: 50%;
+}
+.featureControls button:is(:hover, :focus-visible) {
+  background: #ffffff24;
+}
+.featureName:is(:hover, :focus-visible) {
+  color: var(--hot);
+}
+.featureControls .autoPlay {
+  position: absolute;
+  left: calc(100% + 12px);
+  color: #fff;
+}
+.autoPlay::before {
+  content: '';
+  width: 1px;
+  height: 40%;
+  background: #fff5;
+  position: absolute;
+  left: -7px;
+}
+@keyframes photoOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-1.2%);
+  }
+}
+@keyframes photoIn {
+  from {
+    opacity: 0.1;
+    transform: translateX(2%);
+  }
+}
+@media (max-width: 1050px) {
+  .withPlayers {
+    --center: 72%;
+    --wings: 18vw;
+  }
+  .withPlayers .mastArt {
+    margin-left: calc(26.5% - var(--mark-width) / 2);
+  }
+  .featureControls {
+    bottom: 2%;
+  }
+}
+@media (max-width: 700px) {
+  .poster:has(.withPlayers) {
+    --cover: clamp(490px, min(159vw, 100svh - var(--bar) - 103px), 784px);
+    padding-top: 0;
+  }
+  .coverDeck {
+    justify-content: center;
+  }
+  .withPlayers {
+    --center: 50%;
+    --wings: min(30vw, calc(var(--cover) * 0.193));
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: clamp(8px, 2.6vw, 17px);
+  }
+  .withPlayers .mastArt {
+    width: min(89vw, calc(var(--cover) * 0.58));
+    margin: 0;
+  }
+  .withPlayers .wordmark {
+    filter: drop-shadow(1px 3px 0 #09080a) drop-shadow(0 4px 6px #08060796);
+  }
+  .withPlayers .coverActions {
+    margin-top: 2.8vw;
+  }
+  .withPlayers .getArt {
+    right: 13px;
+    top: 12px;
+    padding: 0;
+    height: 42px;
+    min-height: 42px;
+    width: 42px;
+  }
+  .coverPhotos {
+    height: 65%;
+    background: radial-gradient(ellipse at 50% 56%, #eb112de6, #ad021c66 65%, transparent);
+  }
+  .photoFrame .wing {
+    width: 52vw;
+    top: 17%;
+    height: 69%;
+  }
+  .photoFrame .lead {
+    width: 90vw;
+    height: 95%;
+    top: 1%;
+  }
+  .photoFrame[data-shot='5007'] .lead {
+    height: 86%;
+    top: 0.5%;
+  }
+  .photoFrame[data-shot='5228'] .lead {
+    height: 80%;
+    top: 0;
+  }
+  .photoFrame[data-shot='5143'] .lead {
+    height: 76%;
+  }
+  .photoFrame[data-shot='5224'] .lead {
+    height: 86%;
+  }
+  .photoFrame::before {
+    background: linear-gradient(90deg, #e2071e38, #b8041970 50%, #ea062331);
+  }
+  .coverPhotos::after {
+    background: linear-gradient(transparent 49%, #0a090bf5);
+  }
+  .poster:has(.withPlayers) .shade {
+    background: linear-gradient(0deg, #0a090b 34%, transparent 77%);
+  }
+  .featureControls {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    translate: none;
+    margin-top: 1.5vw;
+  }
+  .featureName {
+    font-size: 18px;
+    min-width: 150px;
+  }
+  .featureControls .autoPlay {
+    left: calc(100% + 7px);
+  }
+  .autoPlay::before {
+    left: -3px;
+  }
+}
+@media (min-width: 701px) and (max-width: 850px) {
+  .withPlayers {
+    --center: 71.5%;
+    --wings: 17vw;
+  }
+  .photoFrame .lead {
+    height: 102%;
+    width: 48vw;
+    top: 6%;
+  }
+  .photoFrame[data-shot='5224'] .lead {
+    height: 93%;
+    top: 9%;
+  }
+  .featureName {
+    font-size: 19px;
+    min-width: 162px;
+  }
+  .featureControls .autoPlay {
+    left: calc(100% + 6px);
+  }
+  .autoPlay::before {
+    left: -3px;
+  }
+}
+@media (max-width: 354px) {
+  .featureControls {
+    left: -9px;
+  }
+  .featureName {
+    font-size: 16px;
+    min-width: 130px;
+  }
+}

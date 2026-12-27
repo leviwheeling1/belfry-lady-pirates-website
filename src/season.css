@@ -1,0 +1,1055 @@
+/* Squad */
+.block,
+.lineup,
+.legacy {
+  padding-block: clamp(65px, 7.6vw, 152px);
+}
+.rail,
+.squad {
+  --gap: clamp(12px, 1.4vw, 26px);
+  gap: var(--gap);
+}
+.squad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 48px;
+}
+@media (min-width: 1320px) {
+  .squad:not(:has(.teamTile)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .squad .cardName :is(h3, .tileTitle) {
+    font-size: clamp(23px, 1.75vw, 32px);
+  }
+}
+.rail {
+  display: flex;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  scroll-padding-inline: var(--pad);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 7px;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.playerCard {
+  display: block;
+  position: relative;
+  scroll-snap-align: start;
+  flex: 0 0 calc((100% - 3 * var(--gap)) / 4);
+  min-width: 0;
+}
+.portrait {
+  isolation: isolate;
+  aspect-ratio: 1/1.08;
+  position: relative;
+  overflow: hidden;
+  background: #201e21;
+}
+.portrait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(145deg, #16171944, #0c090962),
+    url(/images/arena.webp) 64% 40% / cover;
+  filter: grayscale(1) brightness(1.52);
+  transition:
+    filter 0.44s,
+    scale 0.68s var(--ease);
+}
+.playerCard:nth-child(even) .portrait::before {
+  background-position: 72% 58%;
+}
+.playerCard:is(:hover, :focus-visible) .portrait::before,
+.profile .portrait::before {
+  filter: saturate(1.15) brightness(1.35);
+  scale: 1.08;
+}
+.portrait::after {
+  mix-blend-mode: overlay;
+  opacity: 0.21;
+}
+.headshot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 27%;
+}
+.jersey {
+  width: 104%;
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  translate: -50% 0;
+  aspect-ratio: 1122/1402;
+  filter: drop-shadow(-7px 18px 14px #000b);
+  isolation: isolate;
+}
+.jersey img,
+.jersey svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jersey svg {
+  mix-blend-mode: multiply;
+}
+.playerCard .jersey,
+.playerCard .headshot {
+  transition: transform 0.65s var(--ease);
+}
+.playerCard:is(:hover, :focus-visible) .jersey {
+  transform: translateY(-2%) rotate(-3deg) scale(1.05);
+}
+.playerCard:hover .headshot {
+  transform: scale(1.045);
+}
+.cardName {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+  padding-top: 16px;
+  border-top: 3px solid var(--hair);
+  transition: border-color 0.25s;
+}
+:is(.playerCard, .teamTile):is(:hover, :focus-visible) .cardName {
+  border-color: var(--red);
+}
+.cardName :is(h3, .tileTitle) {
+  font-size: clamp(26px, 2vw, 38px);
+  overflow-wrap: anywhere;
+}
+.cardName small {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-top: 7px;
+  column-gap: 10px;
+}
+.cardName small b {
+  color: var(--hot);
+  font-weight: 800;
+  padding-right: 10px;
+  border-right: 1px solid #ffffff4a;
+}
+.cardName svg {
+  margin-top: 2px;
+  width: 22px;
+  transition:
+    color 0.25s,
+    transform 0.38s var(--ease);
+}
+:is(.playerCard, .teamTile):is(:hover, :focus-visible) .cardName svg,
+.teamList a:hover svg {
+  color: var(--hot);
+  transform: translate(2px, -2px);
+}
+.viewMode {
+  display: flex;
+  gap: 1px;
+  background: var(--hair);
+  padding: 1px;
+}
+.viewMode button {
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 43px;
+}
+.viewMode button:hover {
+  color: var(--hot);
+}
+.viewMode button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.controls .coach {
+  margin-left: auto;
+}
+.teamList a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 8% 1fr 24% 12% 24px;
+  gap: 3%;
+  padding: 22px 0;
+  border-top: 1px solid var(--hair);
+}
+.teamList a:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+.teamList a:hover h3 {
+  color: var(--hot);
+}
+.teamList a b {
+  font: 400 28px var(--display);
+  color: var(--hot);
+}
+.teamList a span {
+  color: var(--muted);
+}
+.teamList a small {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.teamList a h3 {
+  overflow-wrap: anywhere;
+}
+.squad .playerCard,
+.teamList a {
+  animation: enter 0.44s var(--ease) both;
+}
+.squad .playerCard:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.squad .playerCard:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.squad .playerCard:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.legacy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--black);
+  min-height: min(49vw, 875px);
+}
+.legacy > img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 62%;
+  z-index: -2;
+  height: 100%;
+  object-fit: cover;
+  object-position: 14% 38%;
+  filter: contrast(1.06) brightness(1.04);
+  transform-origin: 50% 38%;
+  transition: transform 1s var(--ease);
+  mask-image: linear-gradient(90deg, transparent, #0002 15%, #000c 36%, #000 51%);
+}
+.legacy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #0c0c0d91, transparent 28% 72%, #0c0c0d69);
+}
+.legacy:hover img {
+  transform: scale(1.045);
+}
+.legacy::after {
+  mix-blend-mode: overlay;
+}
+.legacy h2 {
+  font-size: clamp(60px, 9vw, 174px);
+  line-height: 0.99;
+}
+.legacy .go {
+  margin-top: 30px;
+}
+/* Schedule */
+.controls {
+  margin-bottom: 40px;
+  min-height: 52px;
+  flex-wrap: wrap;
+}
+.controls .note {
+  margin: 0;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--hair);
+  max-width: 100%;
+}
+.search:focus-within {
+  border-color: var(--red);
+}
+.search input {
+  background: none;
+  border: 0;
+  outline: none;
+  flex: 1;
+  padding: 13px 0;
+}
+.month {
+  margin: 4.5vw 0;
+}
+.month h2 {
+  font-size: clamp(30px, 3vw, 57px);
+  margin-bottom: 22px;
+}
+.gameRows {
+  border-top: 1px solid var(--hair);
+}
+.gameRow {
+  display: grid;
+  grid-template-columns: 12% 9% minmax(0, 1fr) auto 38px;
+  align-items: center;
+  gap: 1.5vw;
+  border-bottom: 1px solid var(--hair);
+  min-height: 96px;
+  padding-block: 21px;
+  transition:
+    padding 0.35s var(--ease),
+    background 0.4s;
+}
+.gameRow time {
+  font-weight: 750;
+  font-size: 18px;
+}
+.gameRow time small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.gameRow .site {
+  color: var(--muted);
+  font-size: 11px;
+}
+.gameRow b,
+.gameRow .result {
+  font: 700 clamp(26px, 2.25vw, 45px)/1 var(--sport);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.gameRow em {
+  display: inline-block;
+  font-size: 0.68em;
+  margin-right: 7px;
+}
+.gameRow .result {
+  font-size: clamp(24px, 2vw, 42px);
+  text-align: right;
+}
+.gameRow .result i {
+  margin-right: 8px;
+}
+.gameRow svg {
+  justify-self: end;
+  transition: transform 0.35s;
+}
+.gameRow:hover svg {
+  transform: translateX(6px);
+}
+.gameRow.current time,
+.gameRow:hover b {
+  color: var(--hot);
+}
+@media (hover: hover) {
+  .gameRow:hover {
+    padding-inline: 15px;
+    background: #9292920a;
+  }
+}
+.trail {
+  margin-bottom: clamp(20px, 3vw, 50px);
+}
+.gameStage {
+  padding: clamp(28px, 5vw, 100px);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #0b0b0bf2, #14141661 62%, #070709ce),
+    url(/images/arena.webp) 75% center/cover;
+  border-bottom: 4px solid var(--red);
+}
+.gameStage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/grain.svg);
+  opacity: 0.085;
+}
+.gameStage h1 {
+  font-size: clamp(55px, 6.3vw, 120px);
+  line-height: 1.1;
+  margin-block: 40px;
+  text-shadow: 0 2px 24px #0009;
+}
+.gameStage h1 span {
+  display: flex;
+  align-items: baseline;
+  gap: 2vw;
+  overflow-wrap: anywhere;
+}
+.gameStage h1 span + span {
+  border-top: 1px solid #fff4;
+  padding-top: 0.18em;
+  margin-top: 0.18em;
+}
+.gameStage em {
+  font-size: 0.5em;
+}
+.gameStage b {
+  margin-left: auto;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.gameStage h1 span:first-child {
+  color: var(--hot);
+}
+.location {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.gameLinks {
+  margin-top: 20px;
+}
+.box {
+  margin-top: 70px;
+}
+.box h2 {
+  margin-bottom: 36px;
+}
+/* Profiles */
+.profile {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 7%;
+  align-items: center;
+}
+.profile .portrait {
+  aspect-ratio: 1/1.03;
+}
+.profile .jersey {
+  width: 100%;
+  top: 8%;
+}
+.identity {
+  animation: enter 0.5s var(--ease);
+}
+.identity h1 {
+  font-size: clamp(68px, 8.1vw, 155px);
+  overflow-wrap: anywhere;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-block: 32px 40px;
+  margin-block: 40px 60px;
+  border-top: 1px solid var(--hair);
+}
+.numbers > div + div {
+  border-left: 1px solid var(--hair);
+  padding-left: min(5vw, 86px);
+}
+.numbers b {
+  display: block;
+  font: 400 clamp(44px, 5.5vw, 94px)/1 var(--display);
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.numbers small,
+.profileStats dt {
+  color: var(--muted);
+  display: block;
+}
+.identity .numbers {
+  margin: 6% 0 0;
+  padding-bottom: 0;
+}
+.identity .numbers b {
+  font-size: clamp(32px, 3.5vw, 70px);
+}
+.neighbors {
+  margin: 25px 0;
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 26px;
+}
+.neighbors a {
+  font: bold clamp(23px, 2vw, 34px) var(--sport);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-transform: uppercase;
+}
+.neighbors a:hover,
+.logRow:hover b {
+  color: var(--hot);
+}
+.profileStats,
+.log {
+  margin-top: clamp(64px, 8vw, 124px);
+}
+.profileStats dl {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 1rem;
+}
+.profileStats dd {
+  font: 700 clamp(29px, 3vw, 55px) var(--sport);
+}
+.logRow {
+  display: grid;
+  grid-template-columns: 10% 1fr 12% 26% 5% 19px;
+  align-items: center;
+  gap: 2vw;
+  min-height: 70px;
+  border-top: 1px solid var(--hair);
+}
+.logRow strong {
+  text-align: right;
+  font: bold 28px var(--sport);
+}
+.logRow time,
+.logRow > span {
+  color: var(--muted);
+}
+.logRow i {
+  height: 7px;
+  display: flex;
+  background: #292929;
+}
+.logRow i span {
+  background: var(--red);
+  transition: width 0.4s var(--ease);
+}
+/* Stat sheets */
+.scrollTable {
+  overflow-x: auto;
+  scrollbar-color: var(--red) #202020;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--hair);
+}
+table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 18px 16px;
+  text-align: right;
+  border-top: 1px solid var(--hair);
+}
+th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  background: var(--ink);
+  padding-left: 0;
+  z-index: 1;
+}
+th small {
+  color: var(--muted);
+  font-size: 12px;
+  display: inline-block;
+  min-width: 32px;
+}
+thead th {
+  border: 0;
+  padding-block: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+thead th[aria-sort='ascending'],
+thead th[aria-sort='descending'] {
+  color: var(--hot);
+}
+thead button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}
+thead svg {
+  width: 15px;
+}
+tbody tr:hover > * {
+  background: #1d1d1e;
+}
+td.selected {
+  font-weight: 800;
+}
+tbody th a:hover {
+  color: var(--hot);
+}
+.artModal[open] {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  gap: 12px;
+  background: #0c0c0df5;
+}
+.playerArt[open] {
+  grid-template-columns: min(93vw, max(80dvh - 120px, 300px), 680px);
+  justify-items: center;
+  overflow: auto;
+  align-content: safe center;
+}
+.playerArt .spread {
+  width: 100%;
+}
+.playerArt > .go {
+  min-height: 44px;
+}
+.scoreGraphic {
+  position: relative;
+  width: min(93vw, 64dvh, 680px);
+  box-shadow: 0 10px 52px #000;
+}
+.playerArt .scoreGraphic {
+  width: min(93vw, calc(80dvh - 120px), 680px);
+  min-width: 130px;
+}
+.scoreGraphic.lockScreen {
+  width: min(90vw, calc(46dvh - 70px), 580px);
+}
+.scoreGraphic img {
+  width: 100%;
+  height: auto;
+}
+.scoreGraphic a {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 8.5%;
+  width: 69%;
+}
+.scoreGraphic a:hover {
+  box-shadow: inset 0 -3px var(--red);
+}
+
+/* Interior page mastheads */
+:is(.rosterPage, .statsPage, .schedulePage) > .heading {
+  margin: calc(-1 * clamp(38px, 5vw, 110px)) calc(-1 * var(--pad)) clamp(30px, 3vw, 52px);
+  padding: clamp(38px, 4vw, 84px) var(--pad);
+  border-bottom: 1px solid var(--hair);
+  background:
+    linear-gradient(90deg, #09090a99 5%, #10101020 60%, #09090a56),
+    url(/images/ball.webp) center 40% / cover no-repeat,
+    var(--black);
+  isolation: isolate;
+}
+:is(.rosterPage, .statsPage, .schedulePage, .archive) .heading h1 {
+  font-size: clamp(70px, 8.1vw, 150px);
+  transform: skew(-6deg);
+  padding-left: 0.035em;
+  text-shadow: 0 4px 12px #0004;
+}
+:is(.rosterPage, .schedulePage) .heading .go,
+.gameLinks > .go:first-child {
+  border: 1px solid #ffffff78;
+  padding: 12px 22px;
+  min-height: 50px;
+  background: #101010ab;
+  font-weight: 700;
+  transition:
+    color 0.23s,
+    background 0.23s;
+}
+:is(.rosterPage, .schedulePage) .heading .go:hover,
+.gameLinks .go:first-child:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.statsPage .heading {
+  background-position:
+    center,
+    center 25%;
+}
+.rosterPage .heading {
+  background-position:
+    center,
+    center 54%;
+}
+.bioPage,
+.gamePage {
+  padding-top: clamp(18px, 2vw, 36px);
+}
+.bioPage .trail,
+.gamePage .trail {
+  margin-bottom: clamp(15px, 2vw, 34px);
+}
+.bioPage .identity h1 {
+  transform: skew(-5deg);
+  padding-left: 0.04em;
+  line-height: 1.04;
+}
+.bioPage .identity h1 span {
+  display: block;
+  font-size: 0.65em;
+  color: var(--hot);
+  margin-bottom: 0.045em;
+  letter-spacing: -0.02em;
+}
+.bioPage .identity .numbers {
+  padding-top: 5%;
+}
+.bioPage .profile {
+  touch-action: pan-y pinch-zoom;
+}
+.profileStats dl {
+  border-block: 1px solid var(--hair);
+  padding-block: 24px;
+}
+.profileStats dd {
+  margin-top: 4px;
+}
+.profileStats > .go {
+  margin-top: 18px;
+}
+html[data-swap='player'] .profile .portrait {
+  view-transition-name: player-kit !important;
+}
+html[data-swap='player']::view-transition-old(player-kit) {
+  animation: playerOut 0.25s ease-in both;
+}
+html[data-swap='player']::view-transition-new(player-kit) {
+  animation: playerIn 0.47s 0.12s var(--ease) both;
+}
+@keyframes playerOut {
+  to {
+    transform: perspective(1000px) rotateY(-24deg) translateX(-10%);
+    opacity: 0;
+  }
+}
+@keyframes playerIn {
+  from {
+    transform: perspective(1000px) rotateY(24deg) translateX(14%);
+    opacity: 0;
+  }
+}
+
+/* Schedule grid */
+.schedulePage .search {
+  margin-left: auto;
+}
+.monthBoard > .spread {
+  margin-bottom: 25px;
+}
+.monthBoard h2,
+.meetings h2 {
+  font-size: clamp(32px, 3vw, 58px);
+}
+.monthDates {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid var(--hair);
+  animation: enter 0.36s var(--ease);
+}
+.monthDates .label {
+  text-align: center;
+  padding: 0 0 15px;
+  color: var(--muted);
+}
+.monthDates :is(button, div) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-top: 1px solid var(--hair);
+  border-left: 1px solid var(--hair);
+  text-align: left;
+  padding: 12px;
+  min-height: clamp(99px, 8.3vw, 160px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.monthDates button {
+  background: #202022;
+  color: var(--paper);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+  outline-offset: -3px;
+}
+.monthDates time {
+  line-height: 1.1;
+}
+.monthDates time[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--hot);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.monthDates :is(button, div):last-child {
+  border-right: 1px solid var(--hair);
+}
+.monthDates button:hover {
+  background: #29292b;
+}
+.monthDates button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--red);
+  background: #46131b;
+}
+.dateGame {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  column-gap: 8px;
+  margin-top: 11px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.dateGame b {
+  font: 700 clamp(16px, 1.34vw, 30px)/1.08 var(--sport);
+  text-transform: uppercase;
+}
+.dateGame small {
+  font-size: clamp(12px, 0.88vw, 16px);
+  font-weight: 550;
+  grid-column: 2;
+  margin-top: 6px;
+  color: #dedcd8;
+}
+.dateGame::before,
+.dateKey span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.dateGame.home::before,
+.dateKey span:first-child::before {
+  background: var(--hot);
+}
+.dateKey {
+  display: flex;
+  gap: 25px;
+  font-size: 14px;
+  padding: 18px 0;
+}
+.dateKey span::before {
+  margin-right: 8px;
+}
+.meetings {
+  margin-top: clamp(56px, 6vw, 118px);
+}
+.meetings h2 {
+  margin-bottom: 26px;
+}
+
+/* Team photography */
+.portrait.photographed {
+  aspect-ratio: 4/5;
+  background: #a51123;
+}
+.photographed.portrait::before {
+  background:
+    radial-gradient(ellipse at 55% 77%, #e7202c9c, transparent 63%),
+    linear-gradient(120deg, #430310ae, #c50b24af 48%, #4c0615b0),
+    url(/images/arena.webp) 75% 40% / cover;
+  filter: saturate(0.91);
+}
+.playerCard:is(:hover, :focus-visible) .photographed::before,
+.profile .photographed.portrait::before {
+  filter: brightness(1.1);
+}
+.kitNumber {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  translate: -50% 0;
+  font: 400 88cqw/1 var(--display);
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #fff5;
+  transform: skew(-7deg) rotate(-5deg);
+  opacity: 0.72;
+}
+.photographed {
+  container-type: inline-size;
+}
+.photographed .headshot {
+  object-position: center top;
+  transform-origin: 50% 30%;
+  filter: drop-shadow(0 7px 12px #3203116b);
+}
+.photographed .headshot.action {
+  object-position: 50% 20%;
+}
+.photographed::after {
+  opacity: 0.095;
+}
+.photoCredit {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 34px 13px 9px;
+  width: 100%;
+  color: #fffc;
+  font-size: 11px;
+  background: linear-gradient(transparent, #10090b9c);
+}
+
+@media (min-width: 1530px) {
+  .squad:has(.teamTile) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .squad:has(.teamTile) .cardName :is(h3, .tileTitle) {
+    font-size: clamp(22px, 1.46vw, 26px);
+  }
+}
+.teamTile {
+  align-self: start;
+  min-width: 0;
+  text-align: left;
+}
+.tileTitle {
+  display: block;
+  font-family: var(--sport);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.tileArt {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+}
+.tileArt img {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.65s var(--ease);
+}
+.teamTile:is(:hover, :focus-visible) .tileArt img {
+  transform: scale(1.045);
+}
+
+/* Roster coach portrait and photography credits */
+.controls a.coach {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-block: 0;
+  min-height: 40px;
+}
+.controls .coach svg {
+  transform: rotate(90deg);
+}
+.controls a.coach:hover {
+  color: var(--paper);
+}
+.coachFrame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 47% 53%;
+  margin-top: clamp(44px, 6vw, 108px);
+  background: var(--black);
+  align-items: center;
+}
+.coachFrame img {
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 23%;
+  height: min(37vw, 680px);
+  mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+.coachFrame::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  opacity: 0.055;
+  background: url(/flag.svg) right -9vw center / 53% auto no-repeat;
+  filter: grayscale(1);
+}
+.coachName {
+  display: grid;
+  justify-items: start;
+  padding-left: 5vw;
+}
+.coachName strong {
+  font: 400 clamp(46px, 7.6vw, 142px)/1.02 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.coachName small {
+  color: var(--muted);
+  font-size: clamp(12px, 1vw, 16px);
+  margin-top: clamp(14px, 2.5vw, 44px);
+}
+.photoBylines {
+  border-top: 1px solid var(--hair);
+  display: flex;
+  gap: 12px clamp(25px, 3.6vw, 65px);
+  flex-wrap: wrap;
+  padding-block: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.photoBylines b {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--paper);
+}
+@media (max-width: 700px) {
+  .coachFrame img {
+    height: 47vw;
+  }
+  .coachName {
+    padding-left: 1vw;
+  }
+  .photoBylines {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    padding-block: 16px;
+  }
+  .photoBylines span {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+  }
+}
+@media (max-width: 580px) {
+  .coachFrame {
+    display: block;
+  }
+  .coachFrame img {
+    height: 116vw;
+    mask-image: linear-gradient(#000 55%, transparent);
+    object-position: center 18%;
+  }
+  .coachName {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 6vw;
+  }
+  .coachName strong {
+    font-size: 12.8vw;
+  }
+  .coachName .eyebrow {
+    margin-bottom: 8px;
+  }
+  .coachName small {
+    margin-top: 12px;
+  }
+  .coachFrame::before {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .photoBylines {
+    font-size: 11px;
+  }
+}
