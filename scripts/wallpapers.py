@@ -11,7 +11,9 @@ from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = ROOT / "public/images"
-PLAYERS = json.loads((ROOT / "src/lib/photo-set.json").read_text())["players"]
+COLLECTION = json.loads((ROOT / "src/lib/photo-set.json").read_text())
+PLAYERS = COLLECTION["players"]
+LINEUP = COLLECTION["teamLineup"]
 TYPE = {k: Image.open(BytesIO(base64.b64decode(v))).convert("RGBA") for k, v in json.load(sys.stdin).items()}
 MARK = TYPE["mark"]
 LANCZOS = Image.Resampling.LANCZOS
@@ -42,8 +44,12 @@ def layer(canvas, image, x, y, width, shadow=0):
     canvas.alpha_composite(image, point)
 
 
+def has_headshot(player):
+    return "studio" in PLAYERS[player] or player in COLLECTION["submittedPortraits"]
+
+
 def portrait(player, tone):
-    variant = "" if "studio" in PLAYERS[player] else "-game"
+    variant = "" if has_headshot(player) else "-game"
     photo = Image.open(IMAGES / f"players/{player}{variant}.webp").convert("RGBA")
     if tone:
         original_alpha = photo.getchannel("A")
@@ -65,13 +71,14 @@ def poster(kind, size, rows, word, shadows):
     shade(canvas, shadows)
     ids = [name for row, _ in rows for _, _, _, name in row]
     assert sorted(ids) == sorted(PLAYERS), "Every player must appear exactly once"
+    assert all(has_headshot(player) for player in ids), "Team wallpapers require a headshot for every player"
     for row, tone in rows:
         for x, y, width, name in row:
             layer(canvas, portrait(name, tone), x, y, width, 14)
     if mobile:
         # The roster thumbnail has less space above and below the players.
         preview = canvas.crop((1, 528, 1289, 2138))
-        layer(preview, MARK, 644, 993, 814, shadow=16)
+        layer(preview, MARK, 644, 1046, 766, shadow=16)
         preview.convert("RGB").resize((640, 800), LANCZOS).save(
             IMAGES / "team-grid.webp", quality=91, method=6
         )
@@ -81,29 +88,28 @@ def poster(kind, size, rows, word, shadows):
     print(kind, *size, len(ids), "players")
 
 
+def row(people, positions):
+    # Paint the outside shoulders first and keep the center in front.
+    placed = [(*coords, player) for player, coords in zip(people, positions, strict=True)]
+    return sorted(placed, key=lambda item: -abs(item[0] - (placed[0][0] + placed[-1][0]) / 2))
+
+
 poster(
     "desktop",
     (2560, 1440),
     [
         (
-            [
-                (450, 84, 533, "addison-marcum"),
-                (2100, 84, 533, "riley-porter"),
-                (855, 40, 530, "macee-lester"),
-                (1705, 40, 530, "kylie-rogers"),
-                (1280, 12, 542, "kami-dillon"),
-            ],
-            0.20,
+            row(LINEUP[::2], [
+                (215, 74, 521), (642, 57, 525), (1068, 14, 563),
+                (1493, 30, 538), (1946, 70, 547), (2350, 88, 526),
+            ]),
+            0.17,
         ),
         (
-            [
-                (272, 411, 540, "kadence-chapman"),
-                (2218, 397, 570, "arionna-smith"),
-                (660, 370, 556, "kiera-woolum"),
-                (1900, 370, 556, "jordyn-neal"),
-                (1050, 328, 575, "lillie-mccoy"),
-                (1497, 328, 575, "lexi-mapes"),
-            ],
+            row(LINEUP[1::2], [
+                (425, 361, 591), (850, 331, 586), (1285, 285, 637),
+                (1710, 309, 605), (2125, 385, 571),
+            ]),
             0,
         ),
     ],
@@ -116,33 +122,23 @@ poster(
     (1290, 2796),
     [
         (
-            [
-                (173, 625, 442, "addison-marcum"),
-                (1110, 625, 442, "riley-porter"),
-                (476, 575, 448, "macee-lester"),
-                (813, 575, 448, "kylie-rogers"),
-            ],
-            0.27,
+            row(LINEUP[:2] + LINEUP[-2:], [
+                (173, 625, 442), (476, 575, 448), (813, 575, 448), (1110, 625, 442),
+            ]),
+            0.23,
         ),
         (
-            [
-                (168, 973, 443, "kadence-chapman"),
-                (1080, 951, 434, "arionna-smith"),
-                (472, 912, 480, "kiera-woolum"),
-                (819, 913, 480, "jordyn-neal"),
-            ],
+            row(LINEUP[2:4] + LINEUP[-4:-2], [
+                (168, 973, 443), (472, 932, 480), (819, 900, 480), (1098, 951, 461),
+            ]),
             0.1,
         ),
         (
-            [
-                (253, 1298, 527, "lillie-mccoy"),
-                (1036, 1298, 527, "lexi-mapes"),
-                (645, 1237, 558, "kami-dillon"),
-            ],
+            row(LINEUP[4:7], [(253, 1282, 527), (645, 1237, 558), (1036, 1300, 527)]),
             0,
         ),
     ],
-    (1570, 1190),
+    (1640, 1190),
     [(0, 0.84), (320, 0.56), (850, 0.08), (1550, 0.1), (2130, 0.18), (2796, 0.80)],
 )
 
@@ -157,7 +153,7 @@ def lock_screens():
     for player in PLAYERS:
         canvas = bg.copy()
         layer(canvas, TYPE[player], 645, 538, 1290, 12)
-        action = "studio" not in PLAYERS[player]
+        action = not has_headshot(player)
         layer(
             canvas,
             portrait(player, 0),

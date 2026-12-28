@@ -59,7 +59,10 @@ type PlayerArt = { player: Player; season: string }
 function Portrait({ player: p, season, full = false }: PlayerArt & { full?: boolean }) {
   const art = p.photo ? null : teamPhoto(season, p.id)
   return (
-    <div className={'portrait' + (art?.portrait ? ' photographed' : '')} style={{ viewTransitionName: 'kit-' + p.id }}>
+    <div
+      className={'portrait' + (art?.portrait ? ' photographed' : '')}
+      style={{ viewTransitionName: 'kit-' + p.id }}
+    >
       {p.photo ? (
         <img className="headshot" src={p.photo} alt={full ? p.PLAYER : ''} />
       ) : art?.portrait ? (
@@ -80,7 +83,7 @@ function Portrait({ player: p, season, full = false }: PlayerArt & { full?: bool
             loading={full ? 'eager' : 'lazy'}
             fetchPriority={full ? 'high' : 'auto'}
           />
-          {full && <small className="photoCredit">{studioCredit}</small>}
+          {full && art.studio && <small className="photoCredit">{studioCredit}</small>}
         </>
       ) : (
         <Jersey player={p} />
@@ -88,9 +91,9 @@ function Portrait({ player: p, season, full = false }: PlayerArt & { full?: bool
     </div>
   )
 }
-export function PlayerCard({ player: p, season }: PlayerArt) {
+export function PlayerCard({ player: p, season, lineup = false }: PlayerArt & { lineup?: boolean }) {
   return (
-    <a className="playerCard" href={playerLink(p)}>
+    <a id={lineup ? 'meet-' + p.id : undefined} className="playerCard" href={playerLink(p)}>
       <Portrait player={p} season={season} />
       <div className="cardName">
         <div>
@@ -154,7 +157,7 @@ export function Team({ data }: { data: Data }) {
   const showCoach = data.coach.trim().toLowerCase() === 'bobby varney'
   return (
     <div className="page pad rosterPage">
-      <Heading title="Roster" label={pretty(data.season) + ' · Varsity'}>
+      <Heading season={data.season} title="Roster" label={pretty(data.season) + ' · Varsity'}>
         <LinkArrow to="/stats">Player stats</LinkArrow>
       </Heading>
       <div className="controls">
@@ -261,7 +264,7 @@ export function Stats({ data }: { data: Data }) {
   const [category, set] = useChoice('stat-category', 'Per game')
   return (
     <div className="pad page statsPage">
-      <Heading title="Stats" label={pretty(data.season) + ' · Varsity'} />
+      <Heading season={data.season} title="Stats" label={pretty(data.season) + ' · Varsity'} />
       <div className="summaryStats">
         <div>
           <p className="eyebrow">

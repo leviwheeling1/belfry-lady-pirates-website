@@ -1,5 +1,19 @@
 {
   "season": "2026-27",
+  "submittedPortraits": ["arionna-smith"],
+  "teamLineup": [
+    "riley-porter",
+    "arionna-smith",
+    "addison-marcum",
+    "kami-dillon",
+    "macee-lester",
+    "lexi-mapes",
+    "lillie-mccoy",
+    "kiera-woolum",
+    "jordyn-neal",
+    "kadence-chapman",
+    "kylie-rogers"
+  ],
   "players": {
     "jordyn-neal": { "studio": 7058, "game": 5007 },
     "kadence-chapman": { "studio": 7050 },

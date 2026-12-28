@@ -634,16 +634,21 @@
   }
 }
 
-@media (max-width: 700px) {
-  :is(.rosterPage, .statsPage, .schedulePage, .archive) .heading h1 {
-    font-size: clamp(55px, 14.5vw, 84px);
-  }
+/* The smaller portrait crop has six players behind five. */
+@media (max-width: 1000px) {
   :is(.rosterPage, .statsPage, .schedulePage) > .heading {
-    padding-block: 30px;
-    gap: 15px;
-    background-position:
-      center,
-      62% 44%;
+    min-height: max(202px, 30vw);
+  }
+  .teamLineup {
+    width: 63%;
+    mask-image:
+      linear-gradient(to right, transparent, black 8%, black 95%, transparent),
+      linear-gradient(black 62%, #000b 79%, transparent 99%);
+  }
+}
+@media (max-width: 700px) {
+  .archive .heading h1 {
+    font-size: clamp(55px, 14.5vw, 84px);
   }
   :is(.rosterPage, .schedulePage) .heading .go {
     min-height: 42px;
@@ -667,6 +672,48 @@
   }
   .bioPage .profileStats dt {
     font-size: 10px;
+  }
+}
+@media (max-width: 640px) {
+  :is(.rosterPage, .statsPage, .schedulePage) > .heading {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-block: 28px 22px;
+    min-height: 0;
+    gap: 8px;
+    background:
+      linear-gradient(0deg, #09090a 16%, transparent 72%),
+      radial-gradient(ellipse 80% 52% at 50% 26%, #de071d99, transparent),
+      url(/images/arena.webp) 78% top / cover no-repeat,
+      var(--black);
+  }
+  :is(.rosterPage, .statsPage, .schedulePage) > .heading:has(.teamLineup) {
+    padding-top: 46vw;
+  }
+  .teamLineup {
+    inset: 1.5vw 0 auto;
+    width: 100%;
+  }
+  :is(.rosterPage, .statsPage, .schedulePage) .heading h1 {
+    font-size: clamp(40px, 12.5vw, 74px);
+  }
+  :is(.rosterPage, .statsPage, .schedulePage) .heading .eyebrow {
+    font-size: clamp(9px, 2.45vw, 11px);
+    letter-spacing: 0.08em;
+    margin-bottom: 9px;
+    white-space: nowrap;
+  }
+  :is(.rosterPage, .schedulePage) .heading .go {
+    padding: 6px 10px;
+    font-size: clamp(12px, 3vw, 14px);
+    line-height: 1.15;
+    text-align: left;
+  }
+}
+@media (max-width: 424px) {
+  .schedulePage .calendarDetail {
+    display: none;
   }
 }
 @media (max-width: 940px) {

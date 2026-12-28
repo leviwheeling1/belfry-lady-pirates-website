@@ -73,9 +73,6 @@
 .photoFrame .wingRight {
   left: calc(var(--center) + var(--wings));
 }
-.photoFrame[data-shot='5046'] .wingRight {
-  left: calc(var(--center) + var(--wings) * 1.075);
-}
 .photoFrame::before {
   content: '';
   position: absolute;
@@ -107,11 +104,6 @@
 .photoFrame[data-shot='4991'] .lead,
 .photoFrame[data-shot='5013'] .lead {
   top: 5.5%;
-}
-.photoFrame[data-shot='5046'] .lead {
-  height: 108%;
-  top: 2%;
-  mask-image: linear-gradient(black 74%, transparent 100%);
 }
 .photoFrame[data-shot='custom'] .lead {
   mask-image: radial-gradient(ellipse closest-side, black 70%, transparent 100%);
@@ -260,9 +252,6 @@
   .photoFrame[data-shot='5143'] .lead {
     height: 76%;
   }
-  .photoFrame[data-shot='5046'] .lead {
-    height: 86%;
-  }
   .photoFrame::before {
     background: linear-gradient(90deg, #e2071e38, #b8041970 50%, #ea062331);
   }
@@ -299,10 +288,6 @@
     height: 102%;
     width: 48vw;
     top: 6%;
-  }
-  .photoFrame[data-shot='5046'] .lead {
-    height: 93%;
-    top: 9%;
   }
   .featureName {
     font-size: 19px;

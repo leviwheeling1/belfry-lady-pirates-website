@@ -65,11 +65,13 @@ try {
     ['/images/bobby-varney.webp', [768, 1152, false]],
     ['/images/at-the-line.jpg', [2048, 1293, false]],
     ['/images/team-grid.webp', [640, 800, false]],
+    ['/images/lineup-wide.webp', [2688, 690, true]],
+    ['/images/lineup-compact.webp', [1536, 720, true]],
     ['/images/jersey.webp', [1122, 1402, true]],
     ['/images/belfry-team-phone.jpg', [1290, 2796, false]],
     ['/images/belfry-team-desktop.jpg', [2560, 1440, false]],
   ])
-  const assets = new Set(['/grain.svg', '/images/ball.webp', '/images/rafters.webp', ...images.keys()])
+  const assets = new Set(['/grain.svg', '/images/rafters.webp', ...images.keys()])
   for (const path of pages) {
     const r = await fetch(root + path)
     assert.equal(r.status, 200, path)
@@ -110,8 +112,10 @@ try {
       assert.equal($('.coverPhotos .lead').length, 1)
       assert.equal($('.coverPhotos .wing').length, 2)
       assert.equal($('.featureControls a').length, 1)
-      assert.equal($('.rail .headshot').length, data.players.length - 1)
-      assert.equal($('.rail [href="/player/arionna-smith"] .jersey').length, 1)
+      assert.equal($('.rail .headshot').length, data.players.length)
+      const smith = $('.rail #meet-arionna-smith[href="/player/arionna-smith"] .headshot')[0]
+      assert.equal(smith.getAttribute('src'), photoSrc('/images/players/arionna-smith.webp'))
+      assert.ok(smith.getAttribute('srcset').includes(photoSrc('/images/players/arionna-smith-sm.webp')))
       assert.equal($('.strip .streak i').length, 5)
       assert.equal($('.coverActions a').length, 2)
       assert.equal($('.legacy')[0].getAttribute('href'), '/history?season=1984#replay')
@@ -134,6 +138,14 @@ try {
       assert.equal($('.scoreClock b')[0].text, '0:31')
       assert.equal($('#replay .scoreClock svg').length, 3)
     }
+    if (['/schedule', '/team', '/stats'].includes(path)) {
+      const banner = $('.heading .teamLineup')[0]
+      assert.equal(banner.querySelector('img').getAttribute('src'), photoSrc('/images/lineup-wide.webp'))
+      assert.equal(
+        banner.querySelector('source').getAttribute('srcset'),
+        photoSrc('/images/lineup-compact.webp'),
+      )
+    }
     if (path === '/schedule') assert.equal($('.gameRow').length, 30)
     if (path === '/stats') {
       assert.doesNotMatch(html, /Compare players|Head to head|Swap players|#compare/i)
@@ -143,23 +155,26 @@ try {
     if (path.startsWith('/player/')) {
       assert.equal($('.shot').length, 3)
       const player = data.players.find((p) => path === '/player/' + p.id)
-      if (player.id === 'arionna-smith') {
-        assert.equal($('.profile .headshot, .photoCredit').length, 0)
-        assert.equal($('.profile .jersey text')[0].text, 'SMITH')
-        assert.equal($('.profile .jersey g text')[0].text, '22')
-      } else {
-        assert.equal($('.profile .headshot')[0].getAttribute('alt'), player.PLAYER)
-        assert.ok($('.profile .headshot')[0].getAttribute('src').includes(player.id))
-        assert.equal($('.photoCredit')[0].text, studioCredit)
-      }
+      const portrait = $('.profile .headshot')[0]
+      assert.equal(portrait.getAttribute('alt'), player.PLAYER)
+      assert.equal(portrait.getAttribute('src'), photoSrc('/images/players/' + player.id + '.webp'))
+      assert.ok(
+        portrait.getAttribute('srcset').includes(photoSrc('/images/players/' + player.id + '-sm.webp')),
+      )
+      assert.equal($('.profile .jersey').length, 0)
+      if (player.id === 'arionna-smith') assert.equal($('.photoCredit').length, 0)
+      else assert.equal($('.photoCredit')[0].text, studioCredit)
     }
     if (path === '/team') {
       assert.equal($('#head-coach img')[0].getAttribute('src'), photoSrc('/images/bobby-varney.webp'))
       assert.equal($('#head-coach a').length, 0)
       assert.equal($('.playerCard').length, 10)
-      assert.equal($('.playerCard .headshot').length, data.players.length - 1)
-      assert.equal($('.playerCard [class="jersey"]').length, 1)
-      assert.equal($('[href="/player/arionna-smith"] .jersey g text')[0].text, '22')
+      assert.equal($('.playerCard .headshot').length, data.players.length)
+      assert.equal($('.playerCard .jersey').length, 0)
+      assert.equal(
+        $('[href="/player/arionna-smith"] .headshot')[0].getAttribute('src'),
+        photoSrc('/images/players/arionna-smith.webp'),
+      )
     }
     if (path === '/game/103970509')
       assert.match($('main')[0].text, /Belfry scored 58. The box score lists 57\./)

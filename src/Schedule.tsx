@@ -165,7 +165,11 @@ export function Schedule({ data, now }: { data: Data; now: number }) {
   })
   return (
     <div className="pad page schedulePage">
-      <Heading label={pretty(data.season) + ' · ' + pretty(data.record) + ' overall'} title="Schedule">
+      <Heading
+        season={data.season}
+        label={pretty(data.season) + ' · ' + pretty(data.record) + ' overall'}
+        title="Schedule"
+      >
         <Cal all games={scheduled} />
       </Heading>
       <div className="controls">

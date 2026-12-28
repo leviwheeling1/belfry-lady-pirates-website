@@ -35,6 +35,9 @@
 .rail::-webkit-scrollbar {
   display: none;
 }
+.rail .playerCard:target {
+  scroll-margin-block-start: calc(clamp(45px, 5.45vw, 100px) + 44px);
+}
 .playerCard {
   display: block;
   position: relative;
@@ -639,19 +642,56 @@ tbody th a:hover {
 /* Interior page mastheads */
 :is(.rosterPage, .statsPage, .schedulePage) > .heading {
   margin: calc(-1 * clamp(38px, 5vw, 110px)) calc(-1 * var(--pad)) clamp(30px, 3vw, 52px);
-  padding: clamp(38px, 4vw, 84px) var(--pad);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: clamp(212px, 18.7vw, 342px);
+  padding: clamp(22px, 2.3vw, 44px) var(--pad);
+  gap: clamp(16px, 1.3vw, 22px);
   border-bottom: 1px solid var(--hair);
   background:
-    linear-gradient(90deg, #09090a99 5%, #10101020 60%, #09090a56),
-    url(/images/ball.webp) center 40% / cover no-repeat,
+    linear-gradient(90deg, #09090af5 5%, #09090a95 27%, #10030721 64%, #2005088a),
+    radial-gradient(ellipse 58% 128% at 66% 80%, #df091dc7, transparent),
+    url(/images/arena.webp) 67% 38% / cover no-repeat,
     var(--black);
-  isolation: isolate;
+}
+.teamLineup {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  bottom: 0;
+  right: max(0px, (100% - 1790px) / 2);
+  width: min(69%, 1230px);
+  mask-image:
+    linear-gradient(to right, transparent, black 6%, black 96%, transparent),
+    linear-gradient(black 50%, #000c 70%, transparent 99%);
+  mask-composite: intersect;
+  animation: lineupIn 0.85s var(--ease) both;
+}
+.teamLineup img {
+  width: 100%;
+  height: auto;
+}
+@keyframes lineupIn {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+:is(.rosterPage, .statsPage, .schedulePage) .heading .eyebrow {
+  margin-bottom: 12px;
 }
 :is(.rosterPage, .statsPage, .schedulePage, .archive) .heading h1 {
   font-size: clamp(70px, 8.1vw, 150px);
   transform: skew(-6deg);
   padding-left: 0.035em;
   text-shadow: 0 4px 12px #0004;
+}
+:is(.rosterPage, .statsPage, .schedulePage) .heading h1 {
+  font-size: clamp(56px, 7.4vw, 133px);
 }
 :is(.rosterPage, .schedulePage) .heading .go,
 .gameLinks > .go:first-child {
@@ -669,15 +709,10 @@ tbody th a:hover {
   background: var(--paper);
   color: var(--ink);
 }
-.statsPage .heading {
-  background-position:
-    center,
-    center 25%;
-}
-.rosterPage .heading {
-  background-position:
-    center,
-    center 54%;
+:is(.rosterPage, .schedulePage) .heading .go {
+  padding: 9px 17px;
+  min-height: 44px;
+  font-size: 14px;
 }
 .bioPage,
 .gamePage {

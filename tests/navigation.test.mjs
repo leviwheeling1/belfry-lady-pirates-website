@@ -217,15 +217,17 @@ test('swiping between profiles ignores pinches, vertical scrolling and cancelled
 test('wallpapers, both roster layouts, the stats graph and unreported free throws', async (t) => {
   const { click, press, document } = await mount(t)
   await press('.getArt')
-  assert.equal(
-    document.querySelector('.wallpaper a[download]').getAttribute('href'),
-    photoSrc('/images/belfry-team-phone.jpg'),
-  )
+  function checkWallpaper(format) {
+    const url = photoSrc('/images/belfry-team-' + format + '.jpg')
+    assert.match(url, /\?v=[a-f0-9]{12}$/)
+    assert.equal(document.querySelector('.wallArt').getAttribute('src'), url)
+    assert.equal(document.querySelector('.wallpaper a[download]').getAttribute('href'), url)
+  }
+  checkWallpaper('phone')
   await press('.wallpaper .tabs button:nth-child(2)')
-  assert.equal(
-    document.querySelector('.wallArt').getAttribute('src'),
-    photoSrc('/images/belfry-team-desktop.jpg'),
-  )
+  checkWallpaper('desktop')
+  await press('.wallpaper .tabs button:first-child')
+  checkWallpaper('phone')
   await press('[aria-label="Close wallpapers"]')
   await press('.fixtures .tabs button:nth-child(2)')
   assert.equal(document.querySelector('.fixtures .gameRow').getAttribute('href'), '/game/106238028')
@@ -240,11 +242,12 @@ test('wallpapers, both roster layouts, the stats graph and unreported free throw
     photoSrc('/images/players/kami-dillon.webp'),
   )
   const smith = document.querySelector('.squad [href="/player/arionna-smith"]')
-  assert.equal(smith.querySelector('.jersey text').textContent, 'SMITH')
-  assert.equal(smith.querySelector('.jersey g text').textContent, '22')
+  const headshot = photoSrc('/images/players/arionna-smith.webp')
+  assert.equal(smith.querySelector('.headshot').getAttribute('src'), headshot)
+  assert.equal(smith.querySelector('.kitNumber').textContent, '22')
   await click('/player/arionna-smith', '/team', '.squad')
-  assert.equal(document.querySelector('.profile .headshot'), null)
-  assert.equal(document.querySelector('.profile .jersey g text').textContent, '22')
+  assert.equal(document.querySelector('.profile .headshot').getAttribute('src'), headshot)
+  assert.equal(document.querySelector('.profile .jersey'), null)
   assert.equal(document.querySelector('.shot:last-child b').textContent, '–')
   await click('/stats', '/stats', '.links')
   assert.equal(document.querySelectorAll('.margins button').length, 10)
@@ -341,9 +344,10 @@ test('all eleven featured photos stay matched while paging, swiping and followin
     seen.add(id)
     assert.ok(lead().startsWith('/images/players/' + id))
     if (id === 'arionna-smith') {
-      assert.equal(lead(), photoSrc('/images/players/arionna-smith-game.webp'))
-      assert.equal(document.querySelector('.photoFrame:not(.leaving)').dataset.shot, '5046')
+      assert.equal(lead(), photoSrc('/images/players/arionna-smith.webp'))
+      assert.equal(document.querySelector('#meet-arionna-smith .headshot').getAttribute('src'), lead())
     }
+    assert.equal(document.querySelector('.coverPhotos img[src*="arionna-smith-game"]'), null)
     assert.equal(document.querySelectorAll('.photoFrame:not(.leaving) .lead').length, 1)
     await press('[aria-label="Next featured player"]')
   }
@@ -365,10 +369,13 @@ test('all eleven featured photos stay matched while paging, swiping and followin
   await swipe('touchend', [], [{ clientX: 58, clientY: 123 }])
   assert.equal(href(), start)
   await click(start, '/team', '.featureControls')
-  if (start === '/player/arionna-smith') assert.ok(document.querySelector('.profile .jersey'))
-  else assert.ok(document.querySelector('.profile .headshot').src.includes(start.split('/').pop()))
+  assert.ok(document.querySelector('.profile .headshot').src.includes(start.split('/').pop()))
   await click('/team', '/team', '.trail')
   assert.equal(document.querySelectorAll('.squad .playerCard').length, 11)
+  assert.equal(
+    document.querySelector('.squad .teamTile img').getAttribute('src'),
+    photoSrc('/images/team-grid.webp'),
+  )
   await press('.squad .teamTile')
   assert.ok(document.querySelector('dialog[aria-label="Team wallpapers"] .wallArt'))
   await press('[aria-label="Close wallpapers"]')

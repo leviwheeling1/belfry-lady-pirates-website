@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { sponsor, calendar, type Game } from '../lib/season'
-import { gameCredit, studioCredit, photoSrc } from '../lib/photos.mjs'
+import { gameCredit, studioCredit, photoSeason, photoSrc } from '../lib/photos.mjs'
 export const nav = [
   ['/', 'Home'],
   ['/schedule', 'Schedule'],
@@ -105,7 +105,13 @@ export function Cal({ games, all = false }: { games: Game[]; all?: boolean }) {
     games.length > 0 && (
       <button className="go" onClick={save}>
         <CalendarPlus />
-        {all ? 'Add upcoming games' : 'Add to calendar'}
+        {all ? (
+          <span>
+            Add <span className="calendarDetail">upcoming </span>games
+          </span>
+        ) : (
+          'Add to calendar'
+        )}
       </button>
     )
   )
@@ -129,9 +135,22 @@ export function SelectTabs({
     </div>
   )
 }
-export function Heading({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
+type HeadingProps = { label: string; title: string; season?: string; children?: ReactNode }
+export function Heading({ label, title, season, children }: HeadingProps) {
   return (
     <header className="heading">
+      {season === photoSeason && (
+        <picture className="teamLineup">
+          <source media="(max-width: 1000px)" srcSet={photoSrc('/images/lineup-compact.webp')} />
+          <img
+            src={photoSrc('/images/lineup-wide.webp')}
+            width="2688"
+            height="690"
+            alt=""
+            fetchPriority="high"
+          />
+        </picture>
+      )}
       <div>
         <p className="eyebrow">{label}</p>
         <h1>{title}</h1>

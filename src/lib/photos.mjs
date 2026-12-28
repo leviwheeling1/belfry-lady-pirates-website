@@ -10,25 +10,28 @@ export function photoSrc(path) {
 
 export const gameCredit = 'Makaylin Meade Photography'
 export const studioCredit = 'Ray Justice Photography'
+export const photoSeason = collection.season
 
 // The scraper may reorder players or update uniform numbers. Only a match in
 // this season's reviewed set may supply a team photo.
 const shots = new Map(Object.entries(collection.players))
 export function teamPhoto(season, id) {
-  const shot = season === collection.season && shots.get(id)
+  const shot = season === photoSeason && shots.get(id)
   if (!shot) return null
   const path = '/images/players/' + id
-  // Action shots belong in the rotation and wallpapers. Without a studio
-  // portrait, the roster and stat card use the player's lettered jersey.
-  const portrait = shot.studio ? path + '.webp' : null
-  const feature = shot.game ? path + '-game.webp' : portrait
+  // A separately supplied headshot replaces the action shot in the carousel
+  // without attributing the new photo to the studio photographer.
+  const submitted = collection.submittedPortraits.includes(id)
+  const portrait = shot.studio || submitted ? path + '.webp' : null
+  const game = submitted ? undefined : shot.game
+  const feature = game ? path + '-game.webp' : portrait
   return {
     portrait,
     wallpaper: path + '-phone.jpg',
-    small: shot.studio ? path + '-sm.webp' : feature,
+    small: portrait ? path + '-sm.webp' : feature,
     feature,
     studio: Boolean(shot.studio),
-    game: shot.game,
+    game,
   }
 }
 export const photoOrder = Array.from(shots.keys())

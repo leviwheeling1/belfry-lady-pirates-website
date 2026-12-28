@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import photos from '../src/lib/site-photos.json' with { type: 'json' }
 import { photoOrder, teamPhoto, photoSrc } from '../src/lib/photos.mjs'
+import collection from '../src/lib/photo-set.json' with { type: 'json' }
 import { photoAssets } from '../scripts/photo-assets.mjs'
 import { site } from '../server/live-site.mjs'
 import { playerGraphic } from '../server/graphic.mjs'
@@ -16,20 +17,47 @@ test('the photo set is pinned to the right season and never guesses from a jerse
   assert.equal(teamPhoto('2026-27', '../jersey'), null)
   assert.equal(teamPhoto('2026-27', 'toString'), null)
   const smith = teamPhoto('2026-27', 'arionna-smith')
-  assert.equal(smith.game, 5046)
-  assert.equal(smith.portrait, null)
-  assert.equal(smith.feature, '/images/players/arionna-smith-game.webp')
-  assert.equal(smith.small, smith.feature)
+  assert.equal(smith.portrait, '/images/players/arionna-smith.webp')
+  assert.equal(smith.small, '/images/players/arionna-smith-sm.webp')
+  assert.equal(smith.feature, smith.portrait)
+  assert.equal(teamPhoto('2025-26', 'arionna-smith'), null)
   assert.equal(teamPhoto('2026-27', 'macee-lester').game, 5143)
   assert.equal(smith.studio, false)
   assert.equal(teamPhoto('2026-27', 'kylie-rogers').studio, true)
 })
 
+test('the team banner has one front-facing portrait per player with Lexi in the middle', () => {
+  assert.deepEqual([...collection.teamLineup].sort(), [...photoOrder].sort())
+  const center = Math.floor(collection.teamLineup.length / 2)
+  assert.equal(collection.teamLineup[center], 'lexi-mapes')
+  assert.deepEqual(collection.teamLineup.slice(1, center).reverse(), [
+    'macee-lester',
+    'kami-dillon',
+    'addison-marcum',
+    'arionna-smith',
+  ])
+  assert.deepEqual(collection.teamLineup.slice(center + 1, -1), [
+    'lillie-mccoy',
+    'kiera-woolum',
+    'jordyn-neal',
+    'kadence-chapman',
+  ])
+  for (const id of collection.teamLineup) {
+    assert.equal(teamPhoto(collection.season, id).portrait, '/images/players/' + id + '.webp')
+  }
+})
+
 test('the deployment includes only the reviewed website artwork and versions every browser URL', async () => {
-  const expected = new Set(['/images/at-the-line.jpg', '/images/bobby-varney.webp', '/images/team-grid.webp'])
+  const expected = new Set([
+    '/images/at-the-line.jpg',
+    '/images/bobby-varney.webp',
+    '/images/team-grid.webp',
+    '/images/lineup-wide.webp',
+    '/images/lineup-compact.webp',
+  ])
   for await (const { path } of photoAssets()) expected.add(path)
   assert.deepEqual(new Set(Object.keys(photos)), expected)
-  assert.equal(expected.size, 42)
+  assert.equal(expected.size, 45)
   assert.equal(photoSrc(undefined), undefined)
   assert.equal(photoSrc('/media/custom.webp'), '/media/custom.webp')
   for (const path of expected) {
@@ -56,7 +84,8 @@ test('each team asset streams intact by its published path without accessing the
       assert.deepEqual([meta.width, meta.height], path.endsWith('sm.webp') ? [480, 600] : [960, 1200])
     }
   }
-  assert.equal(storage.size, 39)
+  assert.equal(storage.size, 40)
+  assert.ok(!assets['/images/players/arionna-smith-game.webp'])
   const worker = site({ assets })
   const env = {
     BUCKET: {
@@ -101,7 +130,10 @@ test('cards use a jersey without a headshot and honor studio and editor portrait
     assert.deepEqual([width, height, format], [1080, 1350, 'png'])
     assert.ok(bytes.length < 2500000)
   }
-  assert.ok(standard.equals(fallback))
+  assert.ok(!standard.equals(fallback))
+  const previousSeason = await playerGraphic(player, '2025-26')
+  const noPortrait = await playerGraphic({ ...player, id: 'future-player' }, '2025-26')
+  assert.ok(previousSeason.equals(noPortrait))
   const studio = await playerGraphic({ ...player, id: 'macee-lester' }, '2026-27')
   assert.ok(!studio.equals(fallback))
   assert.ok(!standard.equals(override))

@@ -238,7 +238,7 @@ function Lineup({ data }: { data: Data }) {
       </div>
       <div className="rail" ref={carousel} onScroll={limits}>
         {(ordered(people, 'PPG') as Player[]).map((p) => (
-          <PlayerCard season={data.season} player={p} key={p.id} />
+          <PlayerCard lineup season={data.season} player={p} key={p.id} />
         ))}
       </div>
     </section>
