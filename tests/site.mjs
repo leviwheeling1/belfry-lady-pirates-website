@@ -1,3 +1,4 @@
+import { archivePath, pastGames } from '../src/lib/results.mjs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import sharp from 'sharp'
@@ -32,6 +33,7 @@ try {
     '/.env',
     '/src/Editor.tsx',
     '/game/123',
+    '/highlights/000000000000000000000000',
     '/player/missing',
     '/cards/missing.png',
     '/images/jump-shot.webp',
@@ -55,6 +57,12 @@ try {
     '/schedule',
     '/history',
     '/sponsor',
+    '/privacy',
+    '/terms',
+    '/highlights',
+    archivePath,
+    ...pastGames.map((g) => '/game/' + g.id),
+    ...data.highlights.map((clip) => '/highlights/' + clip.id),
     '/admin',
     ...data.players.map((p) => '/player/' + p.id),
     ...data.schedule.map((g) => '/game/' + g.id),
@@ -63,6 +71,8 @@ try {
     ['/images/tiffany-duncan.webp', [680, 858, false]],
     ['/images/arena.webp', [1942, 809, false]],
     ['/images/bobby-varney.webp', [768, 1152, false]],
+    ['/images/les-todd.webp', [595, 525, true]],
+    ['/images/sasha-spence.webp', [476, 420, true]],
     ['/images/at-the-line.jpg', [2048, 1293, false]],
     ['/images/team-grid.webp', [640, 800, false]],
     ['/images/lineup-wide.webp', [2688, 690, true]],
@@ -80,11 +90,36 @@ try {
     const html = await r.text()
     assert.doesNotMatch(html, /<!--app-->|<!--data-->|postgresql:\/\/|LP_ADMIN_PASSWORD|<template data-msg=/)
     const $ = load(html)
+    assert.match(
+      r.headers.get('content-security-policy'),
+      /frame-src https:\/\/www\.hudl\.com\/embed\/video\/2\/162927\/(?:;|$)/,
+    )
+    assert.equal($('iframe').length, 0, 'Wait for browser playback preferences before loading Hudl')
+    const recap = data.highlights.find((c) => path === '/game/' + c.gameId)
+    assert.equal($('.gameVideo .cinemaFrame').length, recap ? 1 : 0, path)
+    if (recap) {
+      assert.equal($('.gameVideo + .gameStage').length, 1, path)
+      assert.equal($('.gameLinks .recapButton').length, 0)
+      assert.equal($('.gameLinks a')[0].getAttribute('href').replaceAll('&amp;', '&'), recap.originalUrl)
+    }
+    if (path === '/highlights') assert.equal($('.clipTile').length, Math.min(9, data.highlights.length))
+    if (path === archivePath) {
+      const linked = pastGames.filter((g) => data.highlights.some((c) => c.gameId === g.id))
+      assert.equal($('.withRecap .recapButton').length, linked.length)
+      for (const g of linked) assert.equal($('.withRecap a[href="/game/' + g.id + '"]').length, 1)
+    }
+    if (path === '/schedule') assert.equal($('.withRecap .recapButton').length, 3)
+    if (path === '/team')
+      assert.equal($('.teamVideos .videoPoster').length, Math.min(8, data.highlights.length))
+    if (path === '/') assert.equal($('.videoRail .videoPoster').length, Math.min(8, data.highlights.length))
     assert.equal(JSON.parse($('#season')[0].text).path, path)
     assert.equal($('main').length, 1)
     assert.doesNotMatch(html, /\/gallery|images\/highlights\/|data-photo=|photoswipe/i)
     assert.equal($('header.mast').length, 1, path)
     assert.equal($('.footEnd span').length, 1, path)
+    for (const link of ['/privacy', '/terms']) {
+      assert.equal($('.footEnd a[href="' + link + '"]').length, 1, path)
+    }
     assert.deepEqual(
       $('.photoBylines b').map((el) => el.text),
       [gameCredit, studioCredit],
@@ -98,7 +133,7 @@ try {
     assert.equal($('.sponsor').length, 2)
     $('.sponsor').forEach((a) => assert.equal($(a).getAttribute('href'), 'https://duncanfamilydental.com'))
     $('a[href^="/"]').forEach((a) =>
-      assert.ok(pages.has($(a).getAttribute('href').split('?')[0]), $(a).getAttribute('href')),
+      assert.ok(pages.has($(a).getAttribute('href').split(/[?#]/)[0]), $(a).getAttribute('href')),
     )
     $('script[src],link[href],img[src]').forEach((a) =>
       assets.add($(a).getAttribute('src') || $(a).getAttribute('href')),
@@ -121,6 +156,27 @@ try {
       assert.equal($('.legacy')[0].getAttribute('href'), '/history?season=1984#replay')
       assert.equal($('.legacy img')[0].getAttribute('src'), photoSrc('/images/at-the-line.jpg'))
       assert.doesNotMatch(html, /images\/(drive|tunnel|jump-shot(-hd)?)\.webp/)
+    }
+    if (path === '/privacy' || path === '/terms') {
+      const title = path === '/privacy' ? 'Privacy Policy' : 'Terms of Service'
+      assert.equal($('title')[0].text, title + ' | Belfry Lady Pirates')
+      assert.equal($('h1')[0].text, title)
+      assert.equal($('.footEnd [aria-current="page"]')[0].getAttribute('href'), path)
+      assert.equal($('.policyContact')[0].getAttribute('href'), 'mailto:logan.copley@pike.kyschools.us')
+      assert.equal($('main input, main form, main textarea').length, 0)
+      for (const a of $('main a[href^="#"]')) assert.equal($(a.getAttribute('href')).length, 1)
+      const text = $('main')[0].text
+      assert.match(text, /under 13/)
+      assert.match(text, /Logan Copley/)
+      if (path === '/privacy') {
+        assert.match(text, /Privacy appeal/)
+        assert.match(text, /Kentucky Consumer Data Protection Act/)
+        assert.equal($('#requests').length, 1)
+        assert.equal($('main a[href="/terms"]').length, 1)
+      } else {
+        assert.match(text, /personal, noncommercial use/)
+        assert.equal($('main a[href="/privacy#requests"]').length, 1)
+      }
     }
     if (path === '/sponsor') {
       assert.match($('title')[0].text, /Dr. Tiffany Todd Duncan/)
@@ -168,6 +224,18 @@ try {
     if (path === '/team') {
       assert.equal($('#head-coach img')[0].getAttribute('src'), photoSrc('/images/bobby-varney.webp'))
       assert.equal($('#head-coach a').length, 0)
+      const assistants = $('#head-coach + .assistants article')
+      assert.deepEqual(
+        assistants.map((a) => a.id),
+        ['les-todd', 'sasha-spence'],
+      )
+      for (const card of assistants) {
+        const name = card.querySelector('h3').text.trim()
+        assert.equal(name.toLowerCase().replace(' ', '-'), card.id)
+        assert.equal(card.querySelector('.eyebrow').text, 'Assistant coach')
+        assert.equal(card.querySelector('img').getAttribute('src'), photoSrc('/images/' + card.id + '.webp'))
+      }
+      assert.equal($('.assistants + .teamVideos').length, 1)
       assert.equal($('.playerCard').length, 10)
       assert.equal($('.playerCard .headshot').length, data.players.length)
       assert.equal($('.playerCard .jersey').length, 0)

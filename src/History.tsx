@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Play, Pause, RotateCcw, Search, Star } from 'lucide-react'
 import { ScoreDigits } from './components/ScoreDigits'
+import { archivePath, pastSeason } from './lib/results.mjs'
+import { Recent } from './Highlights'
 import { Heading, SelectTabs, External, LinkArrow } from './components/common'
 import { finalists, years, late, quarters, games, players, regional } from './lib/archive'
 import { playerLink, type Story, type Data } from './lib/season'
@@ -217,7 +219,12 @@ export function History({ data }: { data: Data }) {
   const [term, type] = useState('')
   const [ready, enable] = useState(false)
   const extra = data.stories.map((s) => s.year)
-  const seasons = [...new Set([...years, ...extra])].sort((a, b) => a - b)
+  const archive = (data.highlights ?? []).filter((h) => h.season && h.season < data.season.replace('–', '-'))
+  const endYear = (season: string) => Number(season.slice(0, 4)) + 1
+  const videos = archive.filter((h) => endYear(h.season) === year)
+  const seasons = [
+    ...new Set([...years, ...extra, endYear(pastSeason), ...archive.map((h) => endYear(h.season))]),
+  ].sort((a, b) => a - b)
   const decades = ['All years', ...new Set(seasons.map((y) => Math.floor(y / 10) * 10 + 's'))]
   useEffect(() => {
     const params = new URLSearchParams(location.search)
@@ -235,7 +242,7 @@ export function History({ data }: { data: Data }) {
       seasons.includes(y) &&
       history.state?.scrollY == null
     ) {
-      const target = location.hash === '#replay' ? '#replay' : games[y] ? '.archiveGame' : '.stories'
+      const target = location.hash === '#replay' ? '#replay' : games[y] ? '.archiveGame' : '.seasonArchive'
       requestAnimationFrame(() => document.querySelector(target)?.scrollIntoView({ block: 'start' }))
     }
     const d = params.get('decade')
@@ -261,7 +268,7 @@ export function History({ data }: { data: Data }) {
     select(0)
     if (scroll)
       requestAnimationFrame(() => {
-        const el = document.querySelector(games[y] ? '.tournament' : '.stories')
+        const el = document.querySelector(games[y] ? '.tournament' : '.seasonArchive')
         el?.scrollIntoView({
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
           block: 'start',
@@ -332,7 +339,11 @@ export function History({ data }: { data: Data }) {
             </div>
           )}
           {games[year] && <Tournament year={year} round={round} select={select} />}
-          <Stories items={stories} />
+          <div className="seasonArchive">
+            {videos.length > 0 && <Recent key={year} clips={videos} team season={videos[0].season} />}
+            {year === endYear(pastSeason) && <LinkArrow to={archivePath}>All 2025–26 results</LinkArrow>}
+            <Stories items={stories} />
+          </div>
         </>
       )}
       {view === 'Players' && (

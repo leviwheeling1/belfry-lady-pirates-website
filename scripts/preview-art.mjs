@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { drawUniform } from '../server/graphic.mjs'
 import { published, snapshot, emptyContent } from '../server/feed.mjs'
-import { teamPhoto, photoOrder } from '../src/lib/photos.mjs'
+import { assistantPortraits, teamPhoto, photoOrder } from '../src/lib/photos.mjs'
 import collection from '../src/lib/photo-set.json' with { type: 'json' }
 
 // Production artwork is verified and installed before Vite builds the site.
@@ -37,6 +37,14 @@ await save(root + 'team-grid.webp', async () => poster(640, 800, await emblem(ma
 await save(root + 'bobby-varney.webp', async () =>
   poster(768, 1152, await emblem('public/flag.svg', 420)).flatten(),
 )
+for (const { id, width, height } of assistantPortraits) {
+  await save(root + id + '.webp', async () =>
+    sharp(await emblem('public/flag.svg', Math.round(width * 0.65))).resize(width, height, {
+      fit: 'contain',
+      background: '#0000',
+    }),
+  )
+}
 await save(root + 'at-the-line.jpg', () =>
   sharp(root + 'ball.webp')
     .resize(2048, 1293)

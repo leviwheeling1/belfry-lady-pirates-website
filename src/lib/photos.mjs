@@ -11,6 +11,16 @@ export function photoSrc(path) {
 export const gameCredit = 'Makaylin Meade Photography'
 export const studioCredit = 'Ray Justice Photography'
 export const photoSeason = collection.season
+export const assistantPortraits = [
+  { id: 'les-todd', first: 'Les', last: 'Todd', width: 595, height: 525 },
+  { id: 'sasha-spence', first: 'Sasha', last: 'Spence', width: 476, height: 420 },
+]
+
+// Only show the reviewed staff portraits with their roster.
+export function coachingStaff({ season, coach }) {
+  const showCoach = coach.trim().toLowerCase() === 'bobby varney'
+  return { showCoach, assistants: showCoach && season === photoSeason ? assistantPortraits : [] }
+}
 
 // The scraper may reorder players or update uniform numbers. Only a match in
 // this season's reviewed set may supply a team photo.

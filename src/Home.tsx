@@ -21,6 +21,7 @@ import { TeamCover } from './components/TeamCover'
 import { PlayerCard } from './Players'
 import { photoSrc } from './lib/photos.mjs'
 import { GameRows } from './Schedule'
+import { Recent } from './Highlights'
 
 function Match({ game, mode }: { game?: Game; mode: string }) {
   if (!game)
@@ -267,6 +268,7 @@ export function Home({ data, now }: { data: Data; now: number }) {
   return (
     <>
       <Poster data={data} now={now} />
+      <Recent clips={data.highlights ?? []} />
       <Lineup data={data} />
       <Fixtures data={data} now={now} />
       <a className="legacy pad" href="/history?season=1984#replay">

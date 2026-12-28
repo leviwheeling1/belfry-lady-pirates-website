@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import sharp from 'sharp'
 import { season, published, emptyContent } from './feed.mjs'
+import { adminHighlights } from './highlights.mjs'
 
 const optional = (s) => s.or(z.literal('')).optional()
 const safeLink = optional(z.url({ protocol: /^https$/ }).max(900))
@@ -145,6 +146,7 @@ export function admin(db, store) {
     if (!result.rowCount) return res.status(401).json({ error: 'Sign in to edit.' })
     next()
   })
+  adminHighlights(app,db,store)
   app.post('/logout', async (req, res) => {
     await db.query('DELETE FROM lp_sessions WHERE digest=$1', [session(req)])
     res.clearCookie(cookie, { path: '/api/admin' }).json({ ok: true })

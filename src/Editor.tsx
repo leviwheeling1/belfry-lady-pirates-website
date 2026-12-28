@@ -4,6 +4,7 @@ import { when, other, roster, statNames, type Data, type Story } from './lib/sea
 import { Heading, Modal, SelectTabs } from './components/common'
 import { PlayerCard } from './Players'
 import { GameRows } from './Schedule'
+import { HighlightEditor } from './HighlightEditor'
 import { dateET, gamesAt } from './lib/season'
 
 type Entry = Record<string, string>
@@ -266,9 +267,9 @@ export default function Editor({ update }: { update: (d: Data) => void }) {
           Sign out
         </button>
       </Heading>
-      <form onSubmit={save}>
+      <SelectTabs values={['Team', 'Games', 'Players', 'Highlights', 'History', 'Versions']} active={tab} set={open} />
+      {tab==='Highlights'?<HighlightEditor api={api} update={update}/>:<form onSubmit={save}>
         <fieldset disabled={busy}>
-          <SelectTabs values={['Team', 'Games', 'Players', 'History', 'Versions']} active={tab} set={open} />
           {tab === 'Team' && (
             <>
               <p className="note">
@@ -532,7 +533,7 @@ export default function Editor({ update }: { update: (d: Data) => void }) {
             </button>
           )}
         </div>
-      </form>
+      </form>}
       {preview && (
         <Modal label="Unpublished preview" close={() => show(undefined)} className="preview pad">
           <div className="spread">

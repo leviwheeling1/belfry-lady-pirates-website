@@ -7,6 +7,8 @@
 @import './team-cover.css';
 @import './numbers.css';
 @import './our-sponsor.css';
+@import './policy.css';
+@import './highlights.css';
 
 @media (prefers-reduced-motion: reduce) {
   *,

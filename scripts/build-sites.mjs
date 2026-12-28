@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises'
+import { archivePath, pastGames } from '../src/lib/results.mjs'
 import { join, resolve, extname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'node-html-parser'
@@ -33,12 +34,15 @@ for (const name of [
   'images/team-mark.svg',
   'images/team-grid.webp',
   'images/arena.webp',
+  'images/ball.webp',
   'images/lineup-wide.webp',
   'images/lineup-compact.webp',
   'images/rafters.webp',
   'images/jersey.webp',
   'images/at-the-line.jpg',
   'images/bobby-varney.webp',
+  'images/les-todd.webp',
+  'images/sasha-spence.webp',
   'images/tiffany-duncan.webp',
   ...(await readdir(join(client, 'assets'))).map((f) => 'assets/' + f),
 ]) {
@@ -95,7 +99,13 @@ const paths = new Set([
   '/stats',
   '/history',
   '/sponsor',
+  '/privacy',
+  '/terms',
+  '/highlights',
+  ...fallback.highlights.map((h) => '/highlights/' + h.id),
   ...fallback.players.map((p) => '/player/' + p.id),
+  archivePath,
+  ...pastGames.map((g) => '/game/' + g.id),
   ...fallback.schedule.map((g) => '/game/' + g.id),
 ])
 for (const path of paths) {

@@ -1,0 +1,16 @@
+# Optional separate Render Blueprint. Create only if a fixed daily run is needed.
+# Set HUDL_SYNC_MODE=cron on the existing web service once this job is active.
+services:
+  - type: cron
+    name: belfry-girls-highlights
+    runtime: node
+    region: virginia
+    branch: main
+    schedule: "0 10 * * *"
+    buildCommand: npm ci --include=dev
+    startCommand: npm run sync:highlights -- --now
+    envVars:
+      - key: NODE_VERSION
+        value: "24.14.0"
+      - key: LADY_PIRATES_DB
+        sync: false

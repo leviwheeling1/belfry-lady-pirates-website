@@ -8,12 +8,14 @@ import { database } from './db.mjs'
 import { admin } from './admin.mjs'
 import { createStore, startFeed } from './feed.mjs'
 import { isFinal } from './arbiter.mjs'
+import { startHighlightSync, withHighlights } from './highlights.mjs'
+import { hudlFrame, imageHosts } from '../src/lib/hudl.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const dev = process.argv.includes('--dev')
 const server = express()
 const db = database()
-const store = createStore(db)
+const store = withHighlights(createStore(db), db)
 if (process.env.RENDER) server.set('trust proxy', 1)
 server.disable('x-powered-by')
 server.use(compression())
@@ -28,7 +30,8 @@ server.use(
             scriptSrc: ["'self'"],
             styleSrc: ["'self'", "'unsafe-inline'"],
             fontSrc: ["'self'"],
-            imgSrc: ["'self'", 'data:', 'blob:'],
+            imgSrc: ["'self'", 'data:', 'blob:', ...imageHosts],
+            frameSrc: [hudlFrame],
             objectSrc: ["'none'"],
             frameAncestors: ["'none'"],
             upgradeInsecureRequests: process.env.RENDER ? [] : null,
@@ -128,6 +131,7 @@ server.use((err, req, res, _next) => {
     .json({ error: status === 413 ? 'Upload too large.' : 'Could not load this request. Please try again.' })
 })
 startFeed(db, store.reset)
+startHighlightSync(db, store.reset)
 const port = Number(process.env.PORT || 4321)
 const listener = server.listen(port, process.env.RENDER ? '0.0.0.0' : '127.0.0.1', () =>
   console.log('Lady Pirates listening on port', port),

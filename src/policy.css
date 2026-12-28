@@ -1,0 +1,150 @@
+.policy {
+  background: var(--paper);
+  color: var(--ink);
+}
+.policyHero {
+  color: var(--paper);
+  padding-block: clamp(42px, 5.2vw, 88px);
+  background:
+    linear-gradient(94deg, #090909 1%, #090909e6 37%, #1a090935 90%),
+    linear-gradient(0deg, #0c0c0d8a, transparent 70%),
+    var(--black) url(/images/arena.webp) 76% 46% / cover;
+}
+.policyHero h1 {
+  font-size: clamp(2.35rem, 7.35vw, 8rem);
+  transform: skew(-7deg);
+  transform-origin: left bottom;
+  width: fit-content;
+}
+.policyHero p:last-child {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  color: #dedbd5;
+}
+.policyLayout {
+  --rule: 1px solid #1010102b;
+  --accent: #b11121;
+  display: grid;
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 43rem);
+  align-items: start;
+  justify-content: center;
+  gap: clamp(3rem, 7.6vw, 9rem);
+  padding-block: clamp(42px, 5.4vw, 94px);
+}
+.policyLayout nav {
+  position: sticky;
+  top: calc(var(--bar) + 2rem);
+  border-top: 3px solid var(--ink);
+}
+.policyLayout nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 1.1em;
+  padding-block: 1em;
+  border-bottom: var(--rule);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+.policyLayout nav a:hover {
+  color: var(--accent);
+}
+.policyLayout nav span {
+  font: 700 1.15rem/1 var(--sport);
+  color: var(--accent);
+}
+.policyCopy {
+  font-size: clamp(1rem, 1.25vw, 1.16rem);
+  font-weight: 450;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.policyCopy section {
+  border-bottom: var(--rule);
+  padding-bottom: clamp(1.8rem, 3.2vw, 3.25rem);
+}
+.policyCopy section + section {
+  padding-top: clamp(1.8rem, 3.2vw, 3.25rem);
+}
+.policyCopy h2 {
+  font: 700 clamp(1.9rem, 2.85vw, 2.85rem)/1.05 var(--sport);
+  letter-spacing: -0.015em;
+  margin-bottom: 0.45em;
+}
+.policyCopy p + p {
+  margin-top: 0.8em;
+}
+.policyCopy p a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+.policyCopy p a:hover {
+  text-decoration-thickness: 2px;
+}
+.policyContact,
+.policyNext {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  min-height: 46px;
+  font-weight: 700;
+}
+.policyContact {
+  background: var(--accent);
+  color: white;
+  margin-block: 1.1rem;
+  padding: 0.8em 1.2em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.875rem, 2vw, 1.06rem);
+  line-height: 1.35;
+}
+.policyContact:hover {
+  background: var(--ink);
+}
+.policyNext {
+  margin-top: 1.7rem;
+  font: 700 1.5rem/1.1 var(--sport);
+  text-transform: uppercase;
+}
+.policyNext svg {
+  color: var(--accent);
+  transition: translate 0.2s;
+}
+.policyNext:hover svg {
+  translate: 4px;
+}
+@media (max-width: 850px) {
+  .policyHero h1 {
+    font-size: 10vw;
+  }
+  .policyLayout {
+    grid-template-columns: minmax(0, 40rem);
+    padding-block: 2rem;
+  }
+  .policyLayout nav {
+    display: none;
+  }
+}
+@media print {
+  body:has(.policy) :is(.mast, footer, .skip, .policyLayout nav, .policyNext) {
+    display: none;
+  }
+  .policyLayout {
+    display: block;
+    padding: 0;
+  }
+  .policyHero,
+  .policyHero p:last-child,
+  .policyContact,
+  .policy {
+    background: white;
+    color: black;
+    padding-inline: 0;
+  }
+  .policyCopy section {
+    break-inside: avoid;
+    padding-block: 1rem;
+  }
+}

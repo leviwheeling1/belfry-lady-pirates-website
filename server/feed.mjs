@@ -3,6 +3,7 @@ import stories from './data/chapters.json' with { type: 'json' }
 import { randomUUID } from 'node:crypto'
 import saved from './data/varsity-2026.json' with { type: 'json' }
 import { retrieve, collectGames, readHtml, isFinal, DAY } from './arbiter.mjs'
+import { publicClips, starter } from './hudl.mjs'
 export const snapshot = { ...saved, mode: 'snapshot', fromSnapshot: true }
 export const season = snapshot.season
 
@@ -159,6 +160,7 @@ export function published(raw, content, dbIssue = false) {
     timezone: raw.timezone,
     record: won + '-' + (finals.length - won),
     schedule: games,
+    highlights: publicClips(starter, games),
     players,
     team: raw.team,
     boxScores: boxes,

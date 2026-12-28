@@ -1,3 +1,4 @@
+import { allGames, archivePath, pastSeason } from './results.mjs'
 export type StatLine = Record<string, string | null> & {
   PLAYER: string
   NUMBER: string | null
@@ -13,11 +14,32 @@ export type Game = {
   status: string
   gameUrl: string
   venue?: string
+  neutral?: boolean
   watch?: string
   recap?: string
 }
 export type Story = { id: string; year: number; title: string; body: string; source?: string; photo?: string }
+export type Highlight = {
+  id: string
+  teamId: string
+  title: string
+  sport: string
+  team: string
+  opponent?: string
+  gameDate?: string
+  publishedAt?: string
+  thumbnailUrl?: string
+  embedUrl: string
+  originalUrl: string
+  duration?: number
+  views?: number
+  result?: string
+  gameId?: string
+  pinned?: boolean
+  season: string
+}
 export type Data = {
+  highlights?: Highlight[]
   season: string
   players: Player[]
   schedule: Game[]
@@ -48,7 +70,7 @@ export const when = (d: string, options: Intl.DateTimeFormatOptions = { month: '
 const eastern = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' })
 export const dateET = (now: number) => eastern.format(now)
 export const tip = (g: Game) => (g.time ? g.time.replace(':00 ', ' ') + ' ET' : 'Time TBA')
-export const place = (g: Game) => (g.site === 'vs' ? 'Home' : 'Away')
+export const place = (g: Game) => (g.neutral ? 'Neutral' : g.site === 'vs' ? 'Home' : 'Away')
 export const venue = (g: Game) => g.venue || (g.site === 'vs' ? homeCourt : g.opponent)
 export const final = (g: Game) => /^[WL] \d+-\d+$/.test(g.status)
 export const score = (g: Game) => pretty(g.status.substring(2))
@@ -174,18 +196,23 @@ export function calendar(games: Game[], now = Date.now()) {
     .join('\r\n')
 }
 export function pageTitle({ path, data }: State) {
-  const game = data.schedule.find((x) => gameLink(x) === path)
+  const clip = data.highlights?.find((h) => '/highlights/' + h.id === path)
+  const game = allGames(data.schedule).find((x) => gameLink(x) === path)
   const player = data.players.find((x) => playerLink(x) === path)
   const names: Record<string, string> = {
     '/': 'Belfry Lady Pirates | Girls Basketball',
     '/schedule': 'Schedule',
+    [archivePath]: pretty(pastSeason) + ' Results',
     '/team': 'Roster',
     '/stats': 'Stats',
     '/history': 'History',
+    '/highlights': 'Highlights',
     '/sponsor': 'Our Sponsor · Dr. Tiffany Todd Duncan',
+    '/privacy': 'Privacy Policy',
+    '/terms': 'Terms of Service',
     '/admin': 'Team editor',
   }
-  const name = game ? 'Belfry ' + game.site + ' ' + other(game) : player?.PLAYER || names[path]
+  const name = game ? 'Belfry ' + game.site + ' ' + other(game) : player?.PLAYER || clip?.title || names[path]
   return {
     title: path === '/' ? name : (name || 'Page not found') + ' | Belfry Lady Pirates',
     status: name ? 200 : 404,

@@ -586,11 +586,36 @@ footer {
   font-size: 12px;
   color: var(--muted);
   border-top: 1px solid var(--hair);
-  padding-block: 24px;
-  gap: 2vw;
+  padding-block: 14px;
+  justify-content: space-between;
+  gap: 6px 24px;
+  flex-wrap: wrap;
+}
+.footEnd nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(16px, 2.25vw, 38px);
 }
 .footEnd a {
-  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--paper);
+  text-transform: none;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: normal;
+}
+.footEnd a[href='/admin'] {
+  color: var(--muted);
+}
+.footEnd a:hover,
+.footEnd a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--hot);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
 }
 @keyframes curtain {
   to {

@@ -156,3 +156,84 @@
 .preview .playerCard {
   width: min(285px, 100%);
 }
+.editor .highlightTools {
+  margin-block: 30px;
+  width: 100%;
+}
+.editor .highlightTools form {
+  min-height: 0;
+  align-items: start;
+  gap: 16px;
+}
+.highlightTools .libraryTop,
+.clipAdminRow,
+.highlightTools .actions {
+  flex-wrap: wrap;
+}
+.highlightTools .note {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.libraryTop,
+.clipAdminRow {
+  padding-block: 20px;
+}
+.clipAdminRow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--hair);
+  overflow-wrap: anywhere;
+}
+.highlightTools .clipForm {
+  border: 1px solid var(--hair);
+  padding: clamp(14px, 3vw, 36px);
+  background: #131314;
+}
+.highlightTools details {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.highlightTools summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.highlightTools details p {
+  margin: 12px 0 20px;
+  color: var(--muted);
+}
+.highlightTools .editorFields,
+.highlightTools details label {
+  width: 100%;
+  margin: 0;
+}
+.clipNotice {
+  min-height: 30px;
+  color: var(--muted);
+}
+.editor > .tabs {
+  overflow: auto hidden;
+  max-width: 100%;
+  margin-bottom: 24px;
+}
+@media (max-width: 690px) {
+  .highlightTools .editorFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor > .tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+.highlightTools .reviewVideo {
+  border-top: 1px solid var(--hair);
+  padding-block: 28px;
+  gap: 18px;
+}
+.reviewVideo iframe {
+  width: min(100%, 680px);
+  aspect-ratio: 16/9;
+  border: none;
+  background: black;
+}

@@ -17,6 +17,7 @@ export const nav = [
   ['/schedule', 'Schedule'],
   ['/team', 'Roster'],
   ['/stats', 'Stats'],
+  ['/highlights', 'Highlights'],
   ['/history', 'History'],
   ['/sponsor', 'Our Sponsor'],
 ]
@@ -66,13 +67,14 @@ export function External({ href, children }: { href: string; children: ReactNode
 export function Circle({ back = false }: { back?: boolean }) {
   return <span className="circle">{back ? <ArrowLeft /> : <ArrowRight />}</span>
 }
-export function Share() {
+export function Share({ href, title }: { href?: string; title?: string } = {}) {
   const [message, set] = useState('')
   async function share() {
     try {
-      if (navigator.share) await navigator.share({ title: document.title, url: location.href })
+      const url = href ? new URL(href, location.origin).href : location.href
+      if (navigator.share) await navigator.share({ title: title || document.title, url })
       else {
-        await navigator.clipboard.writeText(location.href)
+        await navigator.clipboard.writeText(url)
         set('Copied')
       }
     } catch (error) {
@@ -159,7 +161,7 @@ export function Heading({ label, title, season, children }: HeadingProps) {
     </header>
   )
 }
-export function Footer() {
+export function Footer({ path }: { path: string }) {
   return (
     <footer className="pad">
       <div className="footMain">
@@ -182,7 +184,15 @@ export function Footer() {
       </div>
       <div className="footEnd">
         <span>Belfry High School · Belfry, KY</span>
-        {import.meta.env.MODE !== 'sites' && <a href="/admin">Admin</a>}
+        <nav aria-label="Site information">
+          <a href="/privacy" aria-current={path === '/privacy' ? 'page' : undefined}>
+            Privacy Policy
+          </a>
+          <a href="/terms" aria-current={path === '/terms' ? 'page' : undefined}>
+            Terms of Service
+          </a>
+          {import.meta.env.MODE !== 'sites' && <a href="/admin">Admin</a>}
+        </nav>
       </div>
     </footer>
   )

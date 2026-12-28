@@ -16,6 +16,8 @@ coverage/
 /public/images/lineup-*.webp
 /public/images/at-the-line.jpg
 /public/images/bobby-varney.webp
+/public/images/les-todd.webp
+/public/images/sasha-spence.webp
 /public/images/highlights/
 *.zip
 *.env

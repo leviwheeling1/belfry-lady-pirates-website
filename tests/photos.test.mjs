@@ -51,13 +51,15 @@ test('the deployment includes only the reviewed website artwork and versions eve
   const expected = new Set([
     '/images/at-the-line.jpg',
     '/images/bobby-varney.webp',
+    '/images/les-todd.webp',
+    '/images/sasha-spence.webp',
     '/images/team-grid.webp',
     '/images/lineup-wide.webp',
     '/images/lineup-compact.webp',
   ])
   for await (const { path } of photoAssets()) expected.add(path)
   assert.deepEqual(new Set(Object.keys(photos)), expected)
-  assert.equal(expected.size, 45)
+  assert.equal(expected.size, 47)
   assert.equal(photoSrc(undefined), undefined)
   assert.equal(photoSrc('/media/custom.webp'), '/media/custom.webp')
   for (const path of expected) {

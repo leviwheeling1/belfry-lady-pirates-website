@@ -1021,6 +1021,70 @@ html[data-swap='player']::view-transition-new(player-kit) {
   font-size: clamp(12px, 1vw, 16px);
   margin-top: clamp(14px, 2.5vw, 44px);
 }
+.assistants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.25vw, 22px);
+  margin-top: clamp(12px, 1.25vw, 22px);
+}
+.assistants article {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 51% 49%;
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: var(--black);
+}
+.assistants article::before,
+.assistants article::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  z-index: -1;
+}
+.assistants article::before {
+  background:
+    linear-gradient(90deg, #0c0c0d38, #0c0c0d0d 26%, var(--black) 59%),
+    url(/images/arena.webp) right center/cover;
+}
+.assistants article::after {
+  background: url(/flag.svg) right -12cqw center / 53% auto no-repeat;
+  opacity: 0.055;
+  filter: grayscale(1);
+}
+.assistants img {
+  width: 100%;
+  height: auto;
+  align-self: end;
+  filter: drop-shadow(0 0 12px #08050577);
+}
+.assistants #sasha-spence img {
+  transform: translateX(4%);
+  mask-image: linear-gradient(90deg, transparent 5%, #000 33%, #000 80%, transparent);
+}
+.assistants article > div {
+  padding: 3cqw 2cqw 3cqw 1cqw;
+}
+.assistants .eyebrow {
+  font-size: clamp(10px, 1.8cqw, 13px);
+  letter-spacing: 0.1em;
+  gap: clamp(6px, 1.3cqw, 10px);
+  margin-bottom: 2.4cqw;
+}
+.assistants h3 {
+  font: 400 9cqw/1.02 var(--display);
+  letter-spacing: -0.02em;
+}
+.assistants h3 span {
+  display: block;
+}
+@media (max-width: 760px) {
+  .assistants {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .photoBylines {
   border-top: 1px solid var(--hair);
   display: flex;

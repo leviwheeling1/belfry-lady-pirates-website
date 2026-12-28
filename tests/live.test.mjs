@@ -142,6 +142,23 @@ test('reject wrong seasons, mismatched game scores, and partial upstream failure
   assert.equal(errors.length, 2)
   assert.deepEqual(totals(snapshot, []).team, snapshot.team)
 })
+test('the public site serves family notices directly and keeps other routes private', async () => {
+  const worker = site({
+    assets: {},
+    fallback: {},
+    render: ({ path }) => ({ status: 200, html: path }),
+    pageHtml: (_, __, page) => page.html,
+  })
+  for (const path of ['/privacy', '/terms', '/privacy/', '/terms/', '/privacy/admin']) {
+    const res = await worker.fetch(new Request('https://example.org' + path), {})
+    if (path === '/privacy/admin') assert.equal(res.status, 404)
+    else {
+      assert.equal(res.status, 200)
+      assert.equal(await res.text(), path.replace(/\/$/, ''))
+    }
+  }
+})
+
 test('a partial upload cannot change the public release and the writer requires its key', async () => {
   const store = new Map()
   const env = {

@@ -1,6 +1,7 @@
 import { emptyContent } from '../server/feed.mjs'
 import { readFile } from 'node:fs/promises'
 import { database } from '../server/db.mjs'
+import { installHighlights } from '../server/highlights.mjs'
 import saved from '../server/data/varsity-2026.json' with { type: 'json' }
 const db = database(true)
 const client = await db.connect()
@@ -9,6 +10,7 @@ try {
   const { rows } = await client.query('select current_database() as db, current_user as owner')
   if (rows[0].db !== 'lady_pirates' || rows[0].owner !== 'lp_owner') throw Error('Wrong database')
   await client.query(await readFile(new URL('../server/schema.sql', import.meta.url), 'utf8'))
+  await installHighlights(client)
   await client.query(
     "INSERT INTO lp_feed(season,payload,next_at) VALUES($1,$2,$3::timestamptz + interval '24 hours') ON CONFLICT DO NOTHING",
     [saved.season, { ...saved, mode: 'snapshot', fromSnapshot: true }, saved.checkedAt],

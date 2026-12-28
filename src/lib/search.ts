@@ -1,3 +1,5 @@
+import { coachingStaff } from './photos.mjs'
+import { allGames } from './results.mjs'
 import { finalists, games, players as seasons } from './archive'
 import { final, gameLink, other, playerLink, pretty, roster, tip, when, type Data } from './season'
 
@@ -23,7 +25,7 @@ export function findTeam(data: Data, input: string): Hit[] {
   }
   const query = normalize(input)
   if (!query) return []
-  const fixtures = data.schedule.map((game) => ({
+  const fixtures = allGames(data.schedule).map((game) => ({
     title: 'Belfry ' + game.site + ' ' + other(game),
     subtitle:
       when(game.date, { day: 'numeric', month: 'short', year: 'numeric' }) +
@@ -67,6 +69,24 @@ export function findTeam(data: Data, input: string): Hit[] {
     ...leaders,
     { title: 'Schedule', subtitle: pretty(data.season), href: '/schedule', terms: 'calendar results scores' },
     { title: 'Roster', subtitle: 'Varsity', href: '/team', terms: 'team players' },
+    {
+      title: 'Highlights',
+      subtitle: 'Girls basketball',
+      href: '/highlights',
+      terms: 'Hudl videos game recaps',
+    },
+    ...(data.highlights ?? []).map((h) => ({
+      title: h.title,
+      subtitle: h.team,
+      href: '/highlights/' + h.id,
+      terms: ['Hudl highlights video recap', h.opponent, h.gameDate, h.team].join(' '),
+    })),
+    ...coachingStaff(data).assistants.map(({ id, first, last }) => ({
+      title: first + ' ' + last,
+      subtitle: 'Assistant coach',
+      href: '/team#' + id,
+      terms: 'staff',
+    })),
     ...(data.coach
       ? [{ title: data.coach, subtitle: 'Head coach', href: '/team#head-coach', terms: 'coach staff' }]
       : []),
@@ -83,6 +103,14 @@ export function findTeam(data: Data, input: string): Hit[] {
       terms: 'Duncan Family Dentistry dental dentist south williamson women sports',
     },
     { title: 'Records', subtitle: 'History', href: '/history?view=Records', terms: 'champions' },
+    {
+      title: 'Privacy Policy',
+      subtitle: 'Player photos and family requests',
+      href: '/privacy',
+      terms:
+        'Logan Copley contact email children under 13 parents guardians COPPA correction remove photo picture removal opt out',
+    },
+    { title: 'Terms of Service', subtitle: 'Using this site', href: '/terms', terms: 'rules use copyright' },
   ]
   return hits
     .filter((hit) => {

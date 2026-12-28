@@ -1,4 +1,7 @@
+import { archivePath, pastGames, pastSeason } from './lib/results.mjs'
 import { useChoice } from './lib/useChoice'
+import { useState } from 'react'
+import { WatchGame, useRecaps, gameRecaps, HudlFrame } from './Highlights'
 import { CalendarDays, List, MapPin, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import {
   final,
@@ -23,12 +26,21 @@ function listing(g: Game, today: string) {
   return g.date < today ? 'Awaiting score' : tip(g)
 }
 
-export function GameRows({ games, today }: { games: Game[]; today: string }) {
+export function GameRows({
+  games,
+  today,
+  linkRecaps = false,
+}: {
+  games: Game[]
+  today: string
+  linkRecaps?: boolean
+}) {
+  const clips = useRecaps()
   return (
     <div className="gameRows">
       {games.map((g) => {
         const done = final(g)
-        return (
+        const row = (
           <a key={g.id} href={gameLink(g)} className={'gameRow ' + (g.date === today ? 'current' : '')}>
             <time dateTime={g.date}>
               {g.date === today ? 'Today' : when(g.date)}
@@ -36,7 +48,7 @@ export function GameRows({ games, today }: { games: Game[]; today: string }) {
             </time>
             <span className="site">{place(g)}</span>
             <b>
-              <em>{g.site}</em> {other(g)}
+              <em>{g.neutral ? 'vs' : g.site}</em> {other(g)}
             </b>
             <span className="result">
               {done ? (
@@ -49,6 +61,15 @@ export function GameRows({ games, today }: { games: Game[]; today: string }) {
             </span>
             <ChevronRight size={19} />
           </a>
+        )
+        const video = done && gameRecaps(clips, g.id)[0]
+        return video ? (
+          <div key={g.id} className="withRecap">
+            {row}
+            <WatchGame clip={video} href={linkRecaps ? gameLink(g) : undefined} />
+          </div>
+        ) : (
+          row
         )
       })}
     </div>
@@ -138,6 +159,7 @@ function MonthBoard({ games, today }: { games: Game[]; today: string }) {
       <div className="dateKey">
         <span>Home</span>
         <span>Away</span>
+        {games.some((g) => g.neutral) && <span>Neutral</span>}
       </div>
       <div aria-live="polite">
         <GameRows games={visible.filter((g) => g.date === selected.date)} today={today} />
@@ -145,9 +167,11 @@ function MonthBoard({ games, today }: { games: Game[]; today: string }) {
     </section>
   )
 }
-export function Schedule({ data, now }: { data: Data; now: number }) {
+export function Schedule({ data, now, archived = false }: { data: Data; now: number; archived?: boolean }) {
   const { today, scheduled, results } = gamesAt(data.schedule, now)
-  const filters = ['All', 'Upcoming', 'Results', 'Home', 'Away']
+  const filters = archived
+    ? ['All', 'Home', 'Away', 'Neutral']
+    : ['All', 'Upcoming', 'Results', 'Home', 'Away']
   const [pick, set] = useChoice('schedule', 'All')
   const [query, search] = useChoice('opponent', '')
   const [view, layout] = useChoice('schedule-view', 'List')
@@ -155,7 +179,7 @@ export function Schedule({ data, now }: { data: Data; now: number }) {
   const pool = pick === 'Upcoming' ? scheduled : pick === 'Results' ? results : data.schedule
   const filtered = pool.filter(
     (g) =>
-      (!['Home', 'Away'].includes(pick) || pick === place(g)) &&
+      (!['Home', 'Away', 'Neutral'].includes(pick) || pick === place(g)) &&
       (other(g) + ' ' + when(g.date, { month: 'long' })).toLowerCase().includes(query.trim().toLowerCase()),
   )
   filtered.forEach((g) => {
@@ -170,8 +194,17 @@ export function Schedule({ data, now }: { data: Data; now: number }) {
         label={pretty(data.season) + ' · ' + pretty(data.record) + ' overall'}
         title="Schedule"
       >
-        <Cal all games={scheduled} />
+        {!archived && <Cal all games={scheduled} />}
       </Heading>
+      <nav aria-label="Basketball season" className="resultSeasons">
+        <a href="/schedule" aria-current={archived ? undefined : 'page'}>
+          Current season
+        </a>
+        <a href={archivePath} aria-current={archived ? 'page' : undefined}>
+          {pretty(pastSeason)}
+        </a>
+        {archived && <a href={'/highlights?season=' + pastSeason}>Season highlights</a>}
+      </nav>
       <div className="controls">
         <SelectTabs values={filters} active={pick} set={set} />
         <label className="search">
@@ -219,12 +252,26 @@ export function Schedule({ data, now }: { data: Data; now: number }) {
     </div>
   )
 }
-export function GamePage({ game: g, data, now }: { game: Game; data: Data; now: number }) {
+export function GamePage({
+  game: g,
+  data,
+  now,
+  archived = false,
+}: {
+  game: Game
+  data: Data
+  now: number
+  archived?: boolean
+}) {
   const done = final(g)
+  const clips = useRecaps()
+  const videos = done ? gameRecaps(clips, g.id) : []
+  const [selection, select] = useState('')
+  const video = videos.find((clip) => clip.id === selection) ?? videos[0]
   const report = data.boxScores[g.id]
   const { today } = gamesAt(data.schedule, now)
   const upcoming = g.status === 'Scheduled' && g.date >= today
-  const meetings = data.schedule.filter(
+  const meetings = (archived ? pastGames : data.schedule).filter(
     (otherGame) =>
       otherGame.id !== g.id &&
       other(otherGame) === other(g) &&
@@ -235,31 +282,52 @@ export function GamePage({ game: g, data, now }: { game: Game; data: Data; now: 
   return (
     <div className="pad page gamePage">
       <div className="spread trail">
-        <LinkArrow back to="/schedule">
-          Schedule
+        <LinkArrow back to={archived ? archivePath : '/schedule'}>
+          {archived ? '2025–26 results' : 'Schedule'}
         </LinkArrow>
         <Share />
       </div>
-      <section className="gameStage">
-        <p className="eyebrow">
-          {when(g.date, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })} ·{' '}
-          {done ? 'Final' : upcoming ? tip(g) : g.status === 'Scheduled' ? 'Awaiting score' : g.status}
-        </p>
-        <h1>
-          <span>
-            Belfry <b>{scores[0]}</b>
-          </span>
-          <span>
-            <em>{g.site}</em> {other(g)} <b>{scores[1]}</b>
-          </span>
-        </h1>
-        <p className="location">
-          <MapPin size={16} />
-          {location}
-        </p>
-      </section>
+      <div className={video ? 'gameLead' : undefined}>
+        {video && (
+          <section className="gameVideo" aria-label="Game highlights">
+            <HudlFrame key={video.id} clip={video} inline />
+          </section>
+        )}
+        <section className="gameStage">
+          <p className="eyebrow">
+            {when(g.date, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })} ·{' '}
+            {done ? 'Final' : upcoming ? tip(g) : g.status === 'Scheduled' ? 'Awaiting score' : g.status}
+          </p>
+          <h1>
+            <span>
+              Belfry <b>{scores[0]}</b>
+            </span>
+            <span>
+              <em>{g.neutral ? 'vs' : g.site}</em> {other(g)} <b>{scores[1]}</b>
+            </span>
+          </h1>
+          <p className="location">
+            <MapPin size={16} />
+            {location}
+          </p>
+        </section>
+      </div>
       <div className="actions gameLinks">
-        {done && (
+        {videos.length > 1 && (
+          <select
+            aria-label="Choose a highlight"
+            value={video.id}
+            onChange={(event) => select(event.target.value)}
+          >
+            {videos.map((clip) => (
+              <option key={clip.id} value={clip.id}>
+                {clip.title}
+              </option>
+            ))}
+          </select>
+        )}
+        {video && <External href={video.originalUrl}>Open on Hudl</External>}
+        {done && !archived && (
           <Graphic
             label="Score graphic"
             file={'Belfry-' + g.date + '.png'}
@@ -273,7 +341,9 @@ export function GamePage({ game: g, data, now }: { game: Game; data: Data; now: 
             Map
           </External>
         )}
-        {g.watch && (done || upcoming) && <External href={g.watch}>Watch</External>}
+        {g.watch &&
+          !(done && /^https:\/\/(?:www\.|fan\.)?hudl\.com\/.*(?:watch\?|video\/2\/)/i.test(g.watch)) &&
+          (done || upcoming) && <External href={g.watch}>Watch</External>}
         {g.gameUrl && (
           <External href={g.gameUrl}>
             {g.gameUrl.startsWith('https://bluegrassboard.com/')
@@ -285,7 +355,7 @@ export function GamePage({ game: g, data, now }: { game: Game; data: Data; now: 
         )}
       </div>
       {g.recap && <p className="bodyText">{g.recap}</p>}
-      {done && (
+      {done && !archived && (
         <section className="box">
           <h2>Box score</h2>
           {report?.source && report.source !== g.gameUrl && (
@@ -310,9 +380,9 @@ export function GamePage({ game: g, data, now }: { game: Game; data: Data; now: 
       )}
       {meetings.length > 0 && (
         <section className="meetings">
-          <p className="eyebrow">{pretty(data.season)}</p>
+          <p className="eyebrow">{pretty(archived ? pastSeason : data.season)}</p>
           <h2>Other meetings</h2>
-          <GameRows games={meetings} today={today} />
+          <GameRows games={meetings} today={today} linkRecaps />
         </section>
       )}
     </div>

@@ -174,7 +174,7 @@
     margin-left: 12px;
   }
 }
-@media (max-width: 880px) {
+@media (max-width: 1020px) {
   .drawer nav a:nth-child(6) {
     animation-delay: 0.25s;
   }

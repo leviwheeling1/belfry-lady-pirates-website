@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import pg from 'pg'
 import { photoAssets } from './photo-assets.mjs'
+import { publicClips } from '../server/hudl.mjs'
+import { readClips } from '../server/highlights.mjs'
 import { published, season } from '../server/feed.mjs'
 import { collectOpen } from '../server/open-feed.mjs'
 import { isFinal } from '../server/arbiter.mjs'
@@ -125,7 +127,15 @@ async function main() {
       data.finals,
       data.reports,
     )
-    if (!process.argv.includes('--collect-only')) await upload(data, db, updated)
+    if (!process.argv.includes('--collect-only')) {
+      // A restricted export account may lack access to the video tables. Never fall back to hidden seeds.
+      try {
+        data.highlights = publicClips(await readClips(db), data.schedule)
+      } catch {
+        data.highlights = []
+      }
+      await upload(data, db, updated)
+    }
     if (errors.length) throw Error(errors.join('. '))
   } finally {
     await db.end()

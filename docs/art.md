@@ -1,6 +1,6 @@
 # Team artwork
 
-Makaylin Meade Photography took the game photos and Ray Justice Photography supplied ten studio portraits. Arionna Smith’s separately supplied headshot appears in the homepage rotation, roster, player card and wallpapers. This repository excludes the photos, cutouts, coach portrait and photographic wallpapers.
+Makaylin Meade Photography took the game photos and Ray Justice Photography supplied ten studio portraits. Arionna Smith’s separately supplied headshot appears in the homepage rotation, roster, player card and wallpapers. This repository excludes the photos, cutouts, coach portraits and photographic wallpapers.
 
 On Render, [photo preparation](../scripts/render-photos.mjs) runs at the start of `npm run build`. It reads the approved web exports from Belfry’s `lp_media` table using the existing pooled connection. Each media ID is the first 32 hex characters of the file’s SHA-256 digest as a UUID. The build checks every complete digest against [the manifest](../src/lib/site-photos.json) before serving the files. A missing or mismatched file stops the build. The server serves the resulting local images for the whole release. Replacing an export changes its browser URL.
 

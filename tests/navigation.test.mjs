@@ -1,3 +1,4 @@
+import { starter } from '../server/hudl.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { photoSrc } from '../src/lib/photos.mjs'
@@ -64,8 +65,9 @@ async function mount(t, { reduced = false, edit } = {}) {
     assert.equal(document.querySelectorAll('header.mast').length, 1, 'masthead count on ' + path)
     assert.ok(document.querySelector('header.mast') === masthead, 'preserve original masthead on ' + path)
     assert.equal(document.querySelectorAll('main').length, 1)
-    assert.equal(document.querySelectorAll('.links [aria-current="page"]').length, 1)
-    assert.equal(document.querySelector('.links [aria-current="page"]').getAttribute('href'), section)
+    const current = document.querySelectorAll('.links [aria-current="page"], .footEnd [aria-current="page"]')
+    assert.equal(current.length, 1)
+    assert.equal(current[0].getAttribute('href'), section)
   }
   async function click(path, section = path, scope = '') {
     const link = document.querySelector(scope + ' a[href="' + path + '"]')
@@ -115,6 +117,41 @@ test('one persistent masthead across clicks, player transitions and history chan
   })
   assert.equal(document.querySelector('.drawer'), null)
   check('/', '/')
+})
+
+test('assistant coaches remain below Bobby in both roster views and have searchable anchors', async (t) => {
+  const { click, press, document, type } = await mount(t)
+  await click('/team', '/team', '.links')
+  await press('button[aria-label="List"]')
+  assert.equal(document.querySelectorAll('#head-coach + .assistants img').length, 2)
+  await press('.findTeam')
+  for (const [name, id] of [
+    ['Les Todd', 'les-todd'],
+    ['Sasha Spence', 'sasha-spence'],
+  ]) {
+    await type('.finder input', name)
+    const link = document.querySelector('.finderList a[href="/team#' + id + '"]')
+    assert.ok(link)
+    assert.match(link.textContent, /Assistant coach/)
+    assert.equal(document.getElementById(id).querySelector('h3').textContent, name)
+  }
+})
+
+test('families can find the policy and terms through the footer and search', async (t) => {
+  const { click, key, type, document, history, location } = await mount(t)
+  await click('/privacy', '/privacy', 'footer')
+  assert.equal(document.title, 'Privacy Policy | Belfry Lady Pirates')
+  assert.equal(document.querySelector('.policyContact').href, 'mailto:logan.copley@pike.kyschools.us')
+  history.replaceState({}, '', '/privacy#children')
+  await click('/privacy', '/privacy', 'footer')
+  assert.equal(location.hash, '')
+  await click('/terms', '/terms', 'main')
+  assert.equal(document.title, 'Terms of Service | Belfry Lady Pirates')
+  await key('/')
+  await type('.finder input', 'remove photo')
+  await click('/privacy', '/privacy', '.finderList')
+  await click('/terms', '/terms', 'footer')
+  await click('/', '/', '.links')
 })
 
 test('team search handles jersey numbers, opponents, archive rounds and profile keys', async (t) => {
@@ -417,4 +454,185 @@ test('an edited head coach never inherits Bobby Varney’s photo', async (t) => 
   await click('/team', '/team', '.links')
   assert.equal(document.querySelector('.coachFrame'), null)
   assert.equal(document.querySelector('#head-coach').textContent, 'Head coach · Interim Coach')
+})
+
+test('Hudl opens on demand in lists and loads inline directly on the matching final', async (t) => {
+  const { click, press, document, window } = await mount(t)
+  const id = '6b309e7f060a6f04c034f180'
+  const count = () => document.querySelectorAll('iframe').length
+  assert.equal(count(), 0)
+  await press('.videoRail .videoPoster')
+  const frame = document.querySelector('.hudlModal iframe')
+  assert.equal(frame.src, 'https://www.hudl.com/embed/video/2/162927/' + id)
+  assert.ok(frame.hasAttribute('allowfullscreen'))
+  assert.match(frame.title, /Floyd Central/)
+  await act(async () =>
+    document.querySelector('dialog').dispatchEvent(new window.Event('cancel', { cancelable: true })),
+  )
+  assert.equal(count(), 0)
+  await click('/team', '/team', '.links')
+  assert.equal(document.querySelectorAll('.teamVideos .videoPoster').length, Math.min(8, starter.length))
+  await press('.teamVideos .sectionHead a')
+  assert.equal(window.location.pathname, '/highlights')
+  assert.equal(document.querySelectorAll('.clipTile').length, Math.min(9, starter.length))
+  await click('/highlights/' + id, '/highlights', '.clipTile')
+  assert.equal(count(), 0)
+  await click('/game/103099669', '/schedule', '.watchInfo')
+  const player = document.querySelector('.gameVideo iframe')
+  assert.equal(count(), 1)
+  assert.equal(player.src, frame.src + '?autoPlay=true&muted=true')
+  assert.equal(player.getAttribute('allow'), 'autoplay; fullscreen')
+  assert.ok(player.hasAttribute('allowfullscreen'))
+  assert.equal(player.getAttribute('loading'), 'eager')
+  assert.equal(
+    document.querySelector('.gameVideo + .gameStage h1').textContent.includes('Floyd Central'),
+    true,
+  )
+  assert.equal(document.querySelector('.hudlModal, .gameLinks .recapButton'), null)
+  await click('/schedule', '/schedule', '.links')
+  assert.equal(count(), 0)
+  assert.equal(player.isConnected, false)
+  await press('.withRecap:has([href="/game/103099669"]) .recapButton')
+  assert.equal(count(), 1)
+  await click('/', '/', '.links')
+  assert.equal(count(), 0)
+})
+
+test('game playback honors preferences, pinned clips, retry and switching without another player', async (t) => {
+  const gameId = '103099669'
+  const { click, press, document, window } = await mount(t, {
+    reduced: true,
+    edit(data) {
+      const [first, other, wrongTeam, wrongEmbed, future] = data.highlights
+      data.highlights = [
+        first,
+        { ...other, gameId, pinned: true },
+        { ...wrongTeam, gameId, teamId: '38677', pinned: true },
+        { ...wrongEmbed, gameId, embedUrl: 'https://example.org/', pinned: true },
+        { ...future, gameId: '105886234' },
+      ]
+    },
+  })
+  await click('/schedule', '/schedule', '.links')
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  await click('/game/' + gameId, '/schedule', '.gameRows')
+  const select = document.querySelector('select[aria-label="Choose a highlight"]')
+  assert.equal(select.options.length, 2)
+  const pinned = document.querySelector('.gameVideo iframe')
+  assert.equal(pinned.src, starter[1].embedUrl)
+  assert.equal(pinned.getAttribute('allow'), 'fullscreen')
+  const directLink = () => document.querySelector('.gameLinks a[target="_blank"]').href
+  assert.equal(directLink(), starter[1].originalUrl)
+  await act(async () => {
+    select.value = starter[0].id
+    select.dispatchEvent(new window.Event('change', { bubbles: true }))
+  })
+  assert.equal(pinned.isConnected, false)
+  const active = document.querySelector('.gameVideo iframe')
+  assert.equal(active.src, starter[0].embedUrl)
+  assert.equal(directLink(), starter[0].originalUrl)
+  await act(async () => t.mock.timers.tick(10000))
+  await press('.gameVideo .retryHudl button')
+  assert.equal(active.isConnected, false)
+  assert.equal(document.querySelectorAll('iframe').length, 1)
+  const retried = document.querySelector('.gameVideo iframe')
+  assert.equal(retried.src, active.src)
+  await act(async () => retried.dispatchEvent(new window.Event('load')))
+  await act(async () => t.mock.timers.tick(10000))
+  assert.equal(document.querySelector('.retryHudl'), null)
+  t.mock.timers.reset()
+  await click('/schedule', '/schedule', '.links')
+  await click('/game/105886234', '/schedule', '.gameRows')
+  assert.equal(document.querySelector('.gameVideo, iframe'), null)
+})
+
+test('data saver keeps game recaps ready for manual playback', async (t) => {
+  const { click, window, document } = await mount(t)
+  Object.defineProperty(window.navigator, 'connection', { value: { saveData: true } })
+  await click('/game/106238028', '/schedule', '.strip')
+  const player = document.querySelector('.gameVideo iframe')
+  assert.equal(player.src, starter[1].embedUrl)
+  assert.equal(player.getAttribute('allow'), 'fullscreen')
+})
+
+test('only girls basketball appears in highlights with working search, season and pagination', async (t) => {
+  const { click, press, type, document, window, location } = await mount(t)
+  const count = () => document.querySelectorAll('.clipTile').length
+  async function choose(field, value) {
+    const select = document.querySelector('select[aria-label="' + field + '"]')
+    await act(async () => {
+      select.value = value
+      select.dispatchEvent(new window.Event('change', { bubbles: true }))
+    })
+  }
+  await click('/highlights', '/highlights', '.links')
+  assert.equal(count(), 9)
+  await press('.moreClips')
+  assert.equal(count(), Math.min(18, starter.length))
+  await choose('Season', '2026-27')
+  assert.equal(count(), 3)
+  assert.equal(document.querySelectorAll('.clipFilters select').length, 1)
+  assert.ok(
+    [...document.querySelectorAll('.sportTag')].every((el) => el.textContent === 'Girls Varsity Basketball'),
+  )
+  await type('.clipFilters input', 'pIkE')
+  assert.equal(count(), 1)
+  assert.match(location.search, /season=2026-27/)
+  await type('.clipFilters input', 'Central')
+  assert.equal(count(), 1)
+  await type('.clipFilters input', 'Pike County')
+  assert.equal(count(), 0)
+  assert.match(document.querySelector('.emptyClips').textContent, /No highlights/)
+  await press('.clipCount button')
+  assert.equal(location.search, '')
+  await type('.clipFilters input', 'floyd')
+  assert.equal(count(), 1)
+  assert.match(document.querySelector('.clipTile h3').textContent, /Floyd Central/)
+})
+
+test('archived recaps follow the right season, date and rematch on every route', async (t) => {
+  const { click, press, document, location } = await mount(t)
+  await click('/history', '/history', '.links')
+  const season = [...document.querySelectorAll('.moreYears button')].find((b) => b.textContent === '2026')
+  assert.ok(season)
+  await act(async () => season.click())
+  const archived = starter.filter((h) => h.gameDate >= '2025-07-01' && h.gameDate < '2026-07-01')
+  assert.equal(document.querySelectorAll('.seasonArchive .videoPoster').length, Math.min(8, archived.length))
+  await press('.seasonArchive .teamVideos .sectionHead a')
+  assert.equal(location.search, '?season=2025-26')
+  assert.equal(document.querySelectorAll('.clipTile').length, Math.min(9, archived.length))
+  await click('/game/kh-489469', '/schedule', '.clipTile')
+  assert.match(document.querySelector('.gameStage').textContent, /Feb 25, 2026/)
+  const february = document.querySelector('.gameVideo iframe')
+  assert.ok(new URL(february.src).pathname.endsWith('/69a090f345560a087c744f29'))
+  await press('.meetings .recapButton[href="/game/kh-489453"]')
+  assert.equal(location.pathname, '/game/kh-489453')
+  assert.equal(february.isConnected, false)
+  assert.equal(document.querySelectorAll('iframe').length, 1)
+  assert.ok(
+    new URL(document.querySelector('.gameVideo iframe').src).pathname.endsWith('/695d5c61a729f61335d71028'),
+  )
+  await click('/game/kh-489465', '/schedule', '.meetings')
+  assert.equal(document.querySelector('.gameVideo, iframe'), null)
+  await click('/schedule/2025-26', '/schedule', '.gamePage .trail')
+  assert.equal(document.querySelectorAll('.gameRow').length, 29)
+  assert.equal(
+    document.querySelectorAll('.withRecap').length,
+    new Set(archived.map((h) => h.gameDate + '|' + h.opponent)).size,
+  )
+  for (const [game, video] of [
+    ['kh-489458', '6968a13351557d71fa3c452f'],
+    ['kh-489453', '695d5c61a729f61335d71028'],
+    ['kh-489452', '695b53f84c66bd4937a3f838'],
+    ['kh-489451', '695a2a7b4c66bd49379c9c71'],
+  ]) {
+    await press('.withRecap:has([href="/game/' + game + '"]) .recapButton')
+    assert.equal(
+      document.querySelector('.hudlModal iframe').src,
+      'https://www.hudl.com/embed/video/2/162927/' + video,
+    )
+    await press('button[aria-label="Close video"]')
+  }
+  await click('/schedule', '/schedule', '.resultSeasons')
+  assert.equal(document.querySelectorAll('.withRecap').length, 3)
 })

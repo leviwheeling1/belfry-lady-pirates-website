@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState, useCallback, useRef, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { ArrowUpRight, Play, X, Search } from 'lucide-react'
+import { allGames, archivePath, pastSeason, pastRecord, pastGames } from './lib/results.mjs'
 import { Finder } from './components/Finder'
 import {
   gamesAt,
@@ -22,6 +23,8 @@ import { Schedule, GamePage } from './Schedule'
 import { Team, Profile, Stats } from './Players'
 import { History } from './History'
 import { OurSponsor } from './OurSponsor'
+import { Policy } from './Policy'
+import { Highlights, HighlightPage, Playback } from './Highlights'
 const Editor = import.meta.env.MODE === 'sites' ? null : lazy(() => import('./Editor'))
 function Owner({ update }: { update: (d: Data) => void }) {
   const [ready, enable] = useState(false)
@@ -44,7 +47,7 @@ function Header({ path, data, now, replay }: { path: string; data: Data; now: nu
     find(false)
   }, [path])
   useEffect(() => {
-    const desktop = matchMedia('(min-width: 881px)')
+    const desktop = matchMedia('(min-width: 1021px)')
     const resize = () => {
       if (desktop.matches) toggle(false)
     }
@@ -66,7 +69,13 @@ function Header({ path, data, now, replay }: { path: string; data: Data; now: nu
     }
   }, [])
   const { featured } = gamesAt(data.schedule, now)
-  const active = path.startsWith('/player/') ? '/team' : path.startsWith('/game/') ? '/schedule' : path
+  const active = path.startsWith('/player/')
+    ? '/team'
+    : path.startsWith('/game/') || path === archivePath
+      ? '/schedule'
+      : path.startsWith('/highlights/')
+        ? '/highlights'
+        : path
   const links = nav.map(([url, label], i) => (
     <a key={url} href={url} aria-current={active === url ? 'page' : undefined} onClick={() => toggle(false)}>
       <small>0{i + 1}</small>
@@ -152,14 +161,26 @@ function Route({
   const { data, path, now } = state
   if (path === '/') return <Home data={data} now={now} />
   if (path === '/schedule') return <Schedule data={data} now={now} />
+  if (path === archivePath)
+    return (
+      <Schedule
+        data={{ ...data, schedule: pastGames, season: pastSeason, record: pastRecord }}
+        now={now}
+        archived
+      />
+    )
   if (path === '/team') return <Team data={data} />
   if (path === '/stats') return <Stats data={data} />
+  if (path === '/highlights') return <Highlights clips={data.highlights ?? []} />
+  if (path.startsWith('/highlights/'))
+    return <HighlightPage clips={data.highlights ?? []} id={path.slice('/highlights/'.length)} />
   if (path === '/history') return <History data={data} />
   if (path === '/sponsor') return <OurSponsor />
+  if (path === '/privacy' || path === '/terms') return <Policy path={path} />
   if (Editor && path === '/admin') return <Owner update={update} />
-  const game = data.schedule.find((x) => gameLink(x) === path)
+  const game = allGames(data.schedule).find((x) => gameLink(x) === path)
   const player = data.players.find((p) => playerLink(p) === path)
-  if (game) return <GamePage data={data} game={game} now={now} />
+  if (game) return <GamePage data={data} game={game} now={now} archived={pastGames.includes(game)} />
   if (player) return <Profile player={player} data={data} go={go} />
   return (
     <section className="pad empty">
@@ -174,6 +195,7 @@ export function App({ initial }: { initial: State }) {
   const [intro, show] = useState(false)
   const close = useCallback(() => show(false), [])
   const here = useRef(path)
+  const highlightsVisit = useRef(0)
   const readVersion = useRef(0)
   function update(data: Data) {
     readVersion.current++
@@ -216,13 +238,19 @@ export function App({ initial }: { initial: State }) {
   useEffect(() => {
     document.title = pageTitle(state).title
   }, [state])
-  function navigate(url: string, back = false) {
-    if (url === here.current && !back) {
+  function navigate(destination: string, back = false) {
+    const url = destination.split('?')[0]
+    if (
+      destination === here.current &&
+      !back &&
+      !location.hash &&
+      !(url === '/highlights' && location.search)
+    ) {
       window.scrollTo(0, 0)
       return
     }
     if (here.current === '/admin' && !back) {
-      location.assign(url)
+      location.assign(destination)
       return
     }
     const playerSwap = url.startsWith('/player/') && here.current.startsWith('/player/')
@@ -237,9 +265,10 @@ export function App({ initial }: { initial: State }) {
         },
         '',
       )
-      history.pushState({}, '', url)
+      history.pushState({}, '', destination)
     }
     here.current = url
+    if (url === '/highlights') highlightsVisit.current++
     const y = back ? history.state?.scrollY || 0 : 0
     const change = () => {
       flushSync(() => {
@@ -279,12 +308,12 @@ export function App({ initial }: { initial: State }) {
       a.target ||
       a.origin !== location.origin ||
       a.hash ||
-      a.search ||
+      (a.search && a.pathname !== '/highlights') ||
       a.hasAttribute('download')
     )
       return
     e.preventDefault()
-    navigate(a.pathname)
+    navigate(a.pathname + a.search)
   }
   return (
     <div onClick={intercept}>
@@ -293,9 +322,14 @@ export function App({ initial }: { initial: State }) {
       </a>
       <Header path={path} data={data} now={now} replay={() => show(true)} />
       <main id="main" tabIndex={-1}>
-        <Route key={path} state={state} go={navigate} update={update} />
+        <Playback
+          key={path === '/highlights' ? path + highlightsVisit.current : path}
+          clips={data.highlights ?? []}
+        >
+          <Route state={state} go={navigate} update={update} />
+        </Playback>
       </main>
-      <Footer />
+      <Footer path={path} />
       {intro && <Intro close={close} />}
     </div>
   )

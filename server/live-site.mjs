@@ -122,7 +122,7 @@ export function site({ assets, template, render, pageHtml, fallback }) {
       const image = pathOf.test(path)
       if (
         !image &&
-        !/^\/(?:api\/belfry|team|stats|schedule|history|sponsor|player\/[a-z0-9-]+|game\/(?:kh-|bb-)?\d+)?$/.test(
+        !/^\/(?:api\/belfry|team|stats|schedule(?:\/2025-26)?|history|sponsor|privacy|terms|highlights(?:\/[a-f0-9]{24})?|player\/[a-z0-9-]+|game\/(?:kh-|bb-)?\d+)?$/.test(
           path,
         )
       )
@@ -149,7 +149,9 @@ export function site({ assets, template, render, pageHtml, fallback }) {
       if (path === '/api/belfry') return Response.json(data, { headers: { 'cache-control': 'no-store' } })
       const state = { data, path, now: Date.now() }
       const page = render(state)
-      return response(pageHtml(template, state, page), page.status, 'text/html;charset=utf-8')
+      const html = response(pageHtml(template, state, page), page.status, 'text/html;charset=utf-8')
+      html.headers.set('content-security-policy', 'frame-src https://www.hudl.com/embed/video/2/162927/')
+      return html
     },
   }
 }

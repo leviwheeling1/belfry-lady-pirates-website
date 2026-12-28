@@ -1,7 +1,9 @@
 import { useChoice } from './lib/useChoice'
+import { Recent } from './Highlights'
+import { varsity } from './lib/hudl.mjs'
 import { players as pastSeasons } from './lib/archive'
 import { useEffect } from 'react'
-import { gameCredit, studioCredit, photoOrder, teamPhoto, photoSrc } from './lib/photos.mjs'
+import { coachingStaff, gameCredit, studioCredit, photoOrder, teamPhoto, photoSrc } from './lib/photos.mjs'
 import { useSwipe } from './lib/useSwipe'
 import { ArrowUpRight, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, LayoutGrid, List } from 'lucide-react'
 import {
@@ -154,7 +156,7 @@ export function Team({ data }: { data: Data }) {
       ? roster(data)
       : (ordered(roster(data), sort === 'Name' ? 'PLAYER' : 'PPG', sort === 'Name') as Player[])
   const teamArt = people.length === photoOrder.length && people.every((p) => teamPhoto(data.season, p.id))
-  const showCoach = data.coach.trim().toLowerCase() === 'bobby varney'
+  const { showCoach, assistants } = coachingStaff(data)
   return (
     <div className="page pad rosterPage">
       <Heading season={data.season} title="Roster" label={pretty(data.season) + ' · Varsity'}>
@@ -205,6 +207,28 @@ export function Team({ data }: { data: Data }) {
         <TeamList people={people} />
       )}
       {showCoach && <Coach />}
+      {assistants.length > 0 && (
+        <section className="assistants" aria-label="Assistant coaches">
+          {assistants.map(({ id, first, last, width, height }) => (
+            <article key={id} id={id} aria-labelledby={id + '-name'}>
+              <img
+                src={photoSrc('/images/' + id + '.webp')}
+                alt={first + ' ' + last + ' on the Belfry sideline'}
+                width={width}
+                height={height}
+                loading="lazy"
+              />
+              <div>
+                <p className="eyebrow">Assistant coach</p>
+                <h3 id={id + '-name'}>
+                  <span>{first}</span> {last}
+                </h3>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+      <Recent clips={(data.highlights ?? []).filter((h) => h.teamId === varsity)} team />
     </div>
   )
 }

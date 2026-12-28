@@ -12,8 +12,10 @@
     "typecheck": "tsc --noEmit",
     "start": "node --env-file-if-exists=.env server/app.mjs",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "sync:highlights": "node --env-file-if-exists=.env scripts/sync-highlights.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:db": "node --env-file=.env tests/integration.mjs",
+    "test:highlights:db": "node --env-file-if-exists=.env tests/highlights-db.mjs",
     "test:site": "node tests/site.mjs",
     "build:sites": "node scripts/build-sites.mjs",
     "prepare": "node scripts/preview-art.mjs"

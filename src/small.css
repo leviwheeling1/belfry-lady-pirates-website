@@ -26,7 +26,7 @@
     font-size: 7vw;
   }
 }
-@media (max-width: 880px) {
+@media (max-width: 1020px) {
   .links {
     display: none;
   }
@@ -131,6 +131,8 @@
   .drawerFoot .label {
     color: var(--muted);
   }
+}
+@media (max-width: 880px) {
   .finder[open] {
     padding: 0;
     background: #171718;
