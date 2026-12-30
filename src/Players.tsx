@@ -2,10 +2,19 @@ import { useChoice } from './lib/useChoice'
 import { Recent } from './Highlights'
 import { varsity } from './lib/hudl.mjs'
 import { players as pastSeasons } from './lib/archive'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { coachingStaff, gameCredit, studioCredit, photoOrder, teamPhoto, photoSrc } from './lib/photos.mjs'
 import { useSwipe } from './lib/useSwipe'
-import { ArrowUpRight, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, LayoutGrid, List } from 'lucide-react'
+import {
+  BookOpen,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  ArrowLeft,
+  ArrowRight,
+  LayoutGrid,
+  List,
+} from 'lucide-react'
 import {
   pretty,
   ordered,
@@ -284,8 +293,23 @@ export function StatTable({ people, columns }: { people: StatLine[]; columns: st
     </div>
   )
 }
+function StatDefinitions({ fields }: { fields: string[] }) {
+  return (
+    <dl>
+      {fields.map((field) => (
+        <div key={field}>
+          <dt>{field}</dt>
+          <dd>{statNames[field]}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export function Stats({ data }: { data: Data }) {
   const [category, set] = useChoice('stat-category', 'Per game')
+  const [keyOpen, showKey] = useState(false)
+  const columns = categories[category]
   return (
     <div className="pad page statsPage">
       <Heading season={data.season} title="Stats" label={pretty(data.season) + ' · Varsity'} />
@@ -309,8 +333,32 @@ export function Stats({ data }: { data: Data }) {
         </div>
         <ScoreMargins games={data.schedule} />
       </div>
-      <SelectTabs values={Object.keys(categories)} active={category} set={set} />
-      <StatTable key={category} columns={categories[category]} people={data.players} />
+      <div className="statTools">
+        <SelectTabs values={Object.keys(categories)} active={category} set={set} />
+        <button
+          type="button"
+          className="statKeyToggle"
+          aria-expanded={keyOpen}
+          aria-controls="stat-key"
+          onClick={() => showKey(!keyOpen)}
+        >
+          <BookOpen size={16} aria-hidden="true" />
+          Stat key
+          <ChevronDown size={15} aria-hidden="true" />
+        </button>
+      </div>
+      <section id="stat-key" aria-label="Stat key" hidden={!keyOpen}>
+        <StatDefinitions fields={columns} />
+        <details>
+          <summary>Other abbreviations</summary>
+          <StatDefinitions
+            fields={Object.keys(statNames)
+              .filter((k) => !columns.includes(k))
+              .sort()}
+          />
+        </details>
+      </section>
+      <StatTable key={category} columns={columns} people={data.players} />
     </div>
   )
 }

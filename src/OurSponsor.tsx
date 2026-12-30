@@ -23,8 +23,8 @@ export function OurSponsor() {
         </a>
         <div className="partnerBio">
           <p>
-            For more than 25 years, Dr. Duncan has cared for families on both sides of the Tug Fork. She
-            founded and owns Duncan Family Dentistry in South Williamson, Kentucky.
+            Dr. Duncan is a Belfry High School alum. For more than 25 years, she’s cared for families on both
+            sides of the Tug Fork. She founded and owns Duncan Family Dentistry in South Williamson, Kentucky.
           </p>
           <a href={sponsor} className="practiceLink">
             Visit Duncan Family Dentistry

@@ -119,6 +119,38 @@ test('one persistent masthead across clicks, player transitions and history chan
   check('/', '/')
 })
 
+test('Stat key follows each tab, defines all abbreviations and leaves sorting intact', async (t) => {
+  const { click, press, document } = await mount(t)
+  const { statNames } = await import('../src/lib/season.ts')
+  await click('/stats', '/stats', '.links')
+  const trigger = document.querySelector('button[aria-controls="stat-key"]')
+  const key = document.getElementById('stat-key')
+  assert.equal(trigger.textContent, 'Stat key')
+  assert.ok(key.hidden)
+  await press('.statKeyToggle')
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true')
+  assert.ok(!key.hidden)
+  for (const tab of [1, 2, 3]) {
+    await press('.statsPage .tabs button:nth-child(' + tab + ')')
+    const headers = [...document.querySelectorAll('thead th')].slice(1).map((h) => h.textContent)
+    const terms = [...key.querySelectorAll(':scope > dl dt')]
+    assert.deepEqual(
+      terms.map((dt) => dt.textContent),
+      headers,
+    )
+    const all = [...key.querySelectorAll('dt')]
+    assert.deepEqual(all.map((dt) => dt.textContent).sort(), Object.keys(statNames).sort())
+    for (const dt of all) assert.equal(dt.nextElementSibling.textContent, statNames[dt.textContent])
+  }
+  await press('#stat-key summary')
+  assert.ok(key.querySelector('details').open)
+  await press('thead th:nth-child(3) button')
+  await press('.statKeyToggle')
+  assert.ok(key.hidden)
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+  assert.equal(document.querySelector('th[aria-sort="descending"]').textContent, '3P%')
+})
+
 test('assistant coaches remain below Bobby in both roster views and have searchable anchors', async (t) => {
   const { click, press, document, type } = await mount(t)
   await click('/team', '/team', '.links')

@@ -180,6 +180,7 @@ try {
     }
     if (path === '/sponsor') {
       assert.match($('title')[0].text, /Dr. Tiffany Todd Duncan/)
+      assert.match($('.partnerBio')[0].text, /Dr. Duncan is a Belfry High School alum\./)
       assert.equal($('.partnerPhoto img')[0].getAttribute('src'), '/images/tiffany-duncan.webp')
       assert.equal($('.partnerIntro a').length, 2)
       for (const a of $('.partnerIntro a'))
